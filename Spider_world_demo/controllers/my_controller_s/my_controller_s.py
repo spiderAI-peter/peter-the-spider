@@ -395,7 +395,7 @@ class spider ():
             #so the list is 2D:
             # [[0.9,0.8,-0.6,....0.5],[0.6,.....],.....]
             # [12 x [24 x numbers]]
-            return [self.randam_rads() for _ in range(0, frames)],
+            return [self.randam_rads() for _ in range(0, frames)]
         else:
             return genes
 
