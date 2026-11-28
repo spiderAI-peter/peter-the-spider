@@ -1,5 +1,8 @@
 import math
 import random as rd
+import csv
+import pandas as pd
+import matplotlib.pyplot as plt
 from controller import Robot
 
 # =========================================================
@@ -540,7 +543,29 @@ def make_child(winner1, winner2, group,mutation_rate, mutation_max_power):
     end_child2 = spider(generation, group+1, winner1, winner2, fin_child2 )
     
     return end_child1, end_child2
+
+
+def av_fit_chart(fitness_history):
+    plt.plot(fitness_history)
+
+    plt.xlabel("Generation")
+    plt.ylabel("Average Fitness")
+    plt.title("Average Fitness per Generation")
+
+    plt.show()
     
+def av_fit_chart(fitness_high):
+    plt.plot(fitness_high)
+
+    plt.xlabel("Generation")
+    plt.ylabel("highest Fitness")
+    plt.title("Highest fitness per Generation")
+
+    plt.show()
+
+fitness_history = []
+fitness_best = []
+
 mutation_rate = 1 #%10
 mutation_max_power = 0.2
 size = 2
@@ -688,7 +713,9 @@ for gen in range(generations): # this should repet this code once per generation
     print("==============================================")
     print(f"GENERATION {gen + 1}")
     print("==============================================")
-
+    
+    new_population = [] # defines the new poulation
+    
     for individual in population: #this puts the robot back to the start
 
         reset_robot() # this runs a test 
@@ -714,7 +741,7 @@ for gen in range(generations): # this should repet this code once per generation
         while len(wins) < pop_size:# makes the wins 
             wins += make_tournament_backets(population, size)
 
-        new_population = [] # defines the new poulation
+        
 
         group = 1
 
@@ -731,7 +758,13 @@ for gen in range(generations): # this should repet this code once per generation
             new_population += [child1, child2]
             group += 2
 
-        population = new_population
+        
+    average_fitness = add_record_fitness(population)
+    fitness_history.append(average_fitness)
+    fitness_best.append(best.fitness)
+    av_fit_chart(fitness_history)
+    
+    population = new_population
 
 print("") # this in throy should display the generations it isnt working idk if this is because of the error leding back to the GA 
 print("==============================================")
