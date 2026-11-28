@@ -1,5 +1,8 @@
 import math
 import random as rd
+import pandas as pd
+import networkx as nx
+import matplotlib.pyplot as plt
 from controller import Robot
 
 # =========================================================
@@ -350,7 +353,8 @@ class spider ():
 #not add more with fitness not all the stuff we need 
 #again fit function is NOT done
     def __init__(self,generation, number,parent1 = None, parent2 = None,genes = None):
-        self.id=  f"G{generation}-R{number:03d}"
+        self.id=  f"G{generation}-R{number}"
+        #"G1-R10"
         
         self.generation = generation
         
@@ -432,6 +436,40 @@ class spider ():
     
         self.fitness = score
 
+def add_record_fitness(population):
+    total = 0
+    for ind in population:
+       total += ind.fitness
+    
+    return total/len(population)
+
+def find_individual(population,id):
+    find = int(id.rsplit("R", 1)[1])
+    for individual in population:
+        if int(individual.id.rsplit("R", 1)[1]) == find:
+            return individual
+    return None
+
+def fam_tree(population, id, max_generations=3):
+    start = find_individual(population, id)
+
+    if start is None:
+        return None
+
+    def store_individual(individual, generation):
+        if individual is None:
+            return None
+
+        # Stop if we reach the generation limit
+        if generation > max_generations:
+            return None
+
+        return {
+            "id": individual.id,
+            "fitness": individual.fitness,
+            "mother": store_individual(individual.mother, generation + 1),
+            "father": store_individual(individual.father, generation + 1),
+        }
 
 
 #make size x for testing
@@ -508,7 +546,115 @@ def make_child(winner1, winner2, group,mutation_rate, mutation_max_power):
     end_child2 = spider(generation, group+1, winner1, winner2, fin_child2 )
     
     return end_child1, end_child2
+
+
+def av_fit_chart(fitness_history):
+    plt.plot(fitness_history)
+
+    plt.xlabel("Generation")
+    plt.ylabel("Average Fitness")
+    plt.title("Average Fitness per Generation")
+
+    plt.show()
     
+def av_fit_chart(fitness_high):
+    plt.plot(fitness_high)
+
+    plt.xlabel("Generation")
+    plt.ylabel("highest Fitness")
+    plt.title("Highest fitness per Generation")
+
+    plt.show()
+    
+def display_fam_tree(tree):
+
+    if tree is None:
+        print("No individual found.")
+        return
+
+    graph = nx.DiGraph()
+    positions = {}
+    labels = {}
+    fitness_values = []
+    leaf_count = [0]
+
+    def build_tree(individual, path, depth):
+
+        if individual is None:
+            return
+
+        node = path
+
+        graph.add_node(node)
+
+        labels[node] = (
+            f"ID: {individual['id']}\n"
+            f"Fitness: {individual['fitness']:.2f}"
+        )
+
+        fitness_values.append(individual["fitness"])
+
+        parents = []
+
+        for parent_name in ("mother", "father"):
+            parent = individual[parent_name]
+
+            if parent is not None:
+                parent_path = path + "." + parent_name
+
+                build_tree(parent, parent_path, depth + 1)
+
+                graph.add_edge(parent_path, node)
+                parents.append(parent_path)
+
+        # Position nodes underneath their offspring
+        if parents:
+            x_positions = [positions[p][0] for p in parents]
+            x = sum(x_positions) / len(x_positions)
+        else:
+            x = leaf_count[0]
+            leaf_count[0] += 1
+
+        positions[node] = (x, -depth)
+
+    build_tree(tree, "root", 0)
+
+    plt.figure(figsize=(12, 8))
+
+    nx.draw(
+        graph,
+        positions,
+        labels=labels,
+        with_labels=True,
+        node_size=2500,
+        node_color=fitness_values,
+        cmap=plt.cm.viridis,
+        font_size=8,
+        font_weight="bold",
+        arrows=False
+    )
+
+    plt.title("Spider Evolutionary Family Tree")
+    plt.colorbar(
+        plt.cm.ScalarMappable(
+            cmap=plt.cm.viridis,
+            norm=plt.Normalize(
+                min(fitness_values),
+                max(fitness_values) if max(fitness_values) != min(fitness_values)
+                else min(fitness_values) + 1
+            )
+        ),
+        label="Fitness"
+    )
+
+    plt.axis("off")
+    plt.tight_layout()
+    plt.show()
+
+
+fitness_history = []
+fitness_best = []
+
 mutation_rate = 1 #%10
 mutation_max_power = 0.2
 size = 2
@@ -656,7 +802,9 @@ for gen in range(generations): # this should repet this code once per generation
     print("==============================================")
     print(f"GENERATION {gen + 1}")
     print("==============================================")
-
+    
+    new_population = [] # defines the new poulation
+    
     for individual in population: #this puts the robot back to the start
 
         reset_robot() # this runs a test 
@@ -682,7 +830,7 @@ for gen in range(generations): # this should repet this code once per generation
         while len(wins) < pop_size:# makes the wins 
             wins += make_tournament_backets(population, size)
 
-        new_population = [] # defines the new poulation
+        
 
         group = 1
 
@@ -699,7 +847,17 @@ for gen in range(generations): # this should repet this code once per generation
             new_population += [child1, child2]
             group += 2
 
-        population = new_population
+        
+    average_fitness = add_record_fitness(population)
+    fitness_history.append(average_fitness)
+    fitness_best.append(best.fitness)
+    av_fit_chart(fitness_history)
+    
+    tree = fam_tree(population, 5, max_generations=3)
+
+    display_fam_tree(tree)
+    
+    population = new_population
 
 print("") # this in throy should display the generations it isnt working idk if this is because of the error leding back to the GA 
 print("==============================================")
