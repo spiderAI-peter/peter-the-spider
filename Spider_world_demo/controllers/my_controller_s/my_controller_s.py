@@ -1,6 +1,5 @@
 import math
 import random as rd
-import pandas as pd
 import networkx as nx
 import matplotlib.pyplot as plt
 from controller import Robot
