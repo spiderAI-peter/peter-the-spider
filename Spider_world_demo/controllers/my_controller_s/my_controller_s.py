@@ -449,10 +449,21 @@ def find_individual(population,id):
 
 def fam_tree(population,id):
     start = find_individual(population,id)
-    if start != None:
-        
-    else:
+    if start is None:
         return None
+
+    def store_individual(individual):
+        if individual is None:
+            return None
+
+        return {
+            "id": individual.id,
+            "fitness": individual.fitness,
+            "mother": store_individual(individual.mother),
+            "father": store_individual(individual.father),
+        }
+
+    return store_individual(start)
 
 
 #make size x for testing
