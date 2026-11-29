@@ -331,10 +331,10 @@ while robot.step(timestep) != -1:
 
 target_x_y_cords = [5.0,0.0]
 hight_z_cords = 2
-fall_alowed = 0.09
+fall_alowed = 0.05
 inprovement_progress = 10.0
 inprovement_height = 2.0
-fall_penelty = 0.1
+fall_penelty = 0.5
 
 def distance_from_target(pos):
     flat = [i for i in range(3) if i != hight_z_cords]
@@ -379,7 +379,7 @@ class spider ():
     def randam_rads(self):
         frame = []
         for _ in range (0,24):
-            frame.append(rd.uniform(-1, 1))
+            frame.append(rd.uniform(-0.3, 0.3))
         return frame
 
 #determinds if there are now genes and need to make new ones
@@ -679,12 +679,12 @@ for i in range(1, 25):
 
 #also when doing the moving remember 12 frames will be done 25 times for now 
 
-gene_movement = 1 # this deffines the exstent of the legs movement
+gene_movement = 0.5 # this deffines the exstent of the legs movement
 frame_time = 0.25 # this diefines how long the frame lasts 
 cycles = 50 #  this is defining the number of cycles the frames should go thorgh 
 
 generations = 30
-fall_hight = 0.10 #this will define if the spider has fallen over
+fall_hight = 0.22 #this will define if the spider has fallen over
 
 frame_steps = max(1, int(frame_time * 1000 / timestep)) # this should determin the number of steps that the spider takes per frame 
 
