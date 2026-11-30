@@ -678,12 +678,53 @@ fitness_best = []
 
 mutation_rate = 1 #%10
 mutation_max_power = 0.2
+
+pop_count =24
 size = 2
 fresh_hold = 1000 #needs a good number
 
+keyboard = robot.getKeyboard()
+keyboard.enable(timestep)
+last_key = -1
+
+print("click the 3D view, then use these keys:")
+print("p = more population, o = less population")
+print("t = bigger tournament, r = smaller tournament")
+print("g = start")
+print(f"population = {pop_count}, tournament = {size}")
+
+while True:
+    if robot.step(timestep) == -1:
+        exit()
+
+    key = keyboard.getKey()
+
+    if key == last_key:
+        continue
+    key = last_key
+
+    if key == ord("p"):
+        pop_count += 2
+    elif key == ord("o"):
+        pop_count = max(2, pop_count - 2)
+    elif key == ord("t"):
+        size +=1 
+    elif key == ord("r"):
+        size -= 1
+    elif key == ord("g"):
+        break
+    else:
+        continue
+
+    size = max(2, min(size, pop_count))
+    print(f"population = {pop_count}, tounament = {size}")
+
+keyboard.disable()
+
+
 population = []
 #create the first population 
-for i in range(1, 25):
+for i in range(1, pop_count + 1):
 
     individual = spider(1, i)
 
