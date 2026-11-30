@@ -848,8 +848,8 @@ for gen in range(generations): # this should repet this code once per generation
 
     population = new_population
 
-av_fit_chart(fitness_history, "adverege fitness")
-av_fit_chart(fitness_best, "best fitness")
+av_fit_chart(fitness_history)
+av_fit_chart(fitness_best)
 display_fam_tree(tree)
 
 
