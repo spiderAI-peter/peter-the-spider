@@ -844,6 +844,7 @@ for gen in range(generations): # this should repet this code once per generation
     average_fitness = add_record_fitness(population)
     fitness_history.append(average_fitness)
     fitness_best.append(best.fitness)
+    tree = fam_tree(population, best.id, max_generations=3)
     av_fit_chart(fitness_history)
     
     tree = fam_tree(population, 5, max_generations=3)
