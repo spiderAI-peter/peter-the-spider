@@ -441,10 +441,13 @@ class spider ():
     def record_in_with_high_fit(self, fresh_hold, filename="good_data.json"):
         if self.fitness >= fresh_hold:
             with open(filename, "a", encoding="utf-8") as f:
-                f.write(json.dumps(self.genes) + "\n")
+                f.write(json.dumps({
+                    "genes": self.genes,
+                    "fitness": self.fitness
+                }) + "\n")
 
 #reads the lines from the json file as genes for data training
-def read_genes(self, filename="good_data.json"):
+def read_genes(filename="good_data.json"):
     try:
         with open(filename, "r", encoding="utf-8") as f:
             records = f.readlines()
