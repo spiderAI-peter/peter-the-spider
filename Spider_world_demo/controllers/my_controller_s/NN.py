@@ -1,4 +1,7 @@
 import math
+import numpy as np
+
+
 import torch
 import torch.nn as nn
 
@@ -9,12 +12,12 @@ def relu(x):
 def create_input(frame):
     phase = frame / 12
 
-    x = [
+    inputs = np.array([
         math.sin(2 * math.pi * phase),
         math.cos(2 * math.pi * phase)
-    ]
+    ])
 
-    return torch.tensor(x, dtype=torch.float32)
+    return inputs
 
 class SpiderNN(nn.Module):
 
