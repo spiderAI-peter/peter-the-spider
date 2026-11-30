@@ -1,5 +1,6 @@
 import math
 import random as rd
+import json
 import numpy as np
 import networkx as nx
 import matplotlib.pyplot as plt
@@ -435,6 +436,28 @@ class spider ():
          score *= fall_penelty
     
         self.fitness = score
+    
+    #record the genes for the NN training if fitness is good enough
+    def record_in_with_high_fit(self, fresh_hold, filename="good_data.json"):
+        if self.fitness >= fresh_hold:
+            with open(filename, "a", encoding="utf-8") as f:
+                f.write(json.dumps(self.genes) + "\n")
+
+#reads the lines from the json file as genes for data training
+def read_genes(self, filename="good_data.json"):
+    try:
+        with open(filename, "r", encoding="utf-8") as f:
+            records = f.readlines()
+    except FileNotFoundError:
+        return None
+
+    for line in reversed(records):
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+
+    return None
 
 def add_record_fitness(population):
     total = 0
@@ -651,6 +674,7 @@ fitness_best = []
 mutation_rate = 1 #%10
 mutation_max_power = 0.2
 size = 2
+fresh_hold = 1000 #needs a good number
 
 population = []
 #create the first population 
@@ -759,7 +783,7 @@ def evaluate(individual): # this should evaluate the hights and distances and if
     start = gps.getValues() # this is for recording the x,y and z axis and flags saying if it hasnt fallen yet
     fell = False
 
-    for cycle in range(cycles): # this lloop repetes 25 times 
+    for _ in range(cycles): # this lloop repetes 25 times 
         for frame in individual.genes: # this repets thorgh the 12 frames 
 
             apply_frame(frame) # moves all 24 joints on the frames 
@@ -806,6 +830,8 @@ for gen in range(generations): # this should repet this code once per generation
             exit()
 
         individual.fitness_f()
+        individual.record_in_with_high_fit(fresh_hold)
+        
 
         print(
             f"{individual.id} | "
@@ -839,6 +865,9 @@ for gen in range(generations): # this should repet this code once per generation
 
             new_population += [child1, child2]
             group += 2
+            
+            #recording of genes for NN
+            
 
         
  
@@ -846,6 +875,10 @@ for gen in range(generations): # this should repet this code once per generation
     fitness_best.append(best.fitness)
     tree = fam_tree(population, best.id, max_generations=5)
 
+    display_fam_tree(tree)
+    
+    
+    
     population = new_population
 
 av_fit_chart(fitness_history)
@@ -872,38 +905,3 @@ while True:
         
 
 
-# =========================================================
-# sim end
-# =========================================================
-
-#DONT bother running if you have not made sim first 
-#i dont know why youy tried looking when things have all nothing or 0
-for x in population:
-    x.fitness_f()
-
-wins = make_tournament_backets (population,size)
-for group in range (0,len(wins),2):
-    winner1 = rd.choice(wins)
-    wins.remove (winner1)
-    
-    winner2 = rd.choice(wins)
-    wins.remove (winner2)
-    
-    make_child(winner1, winner2, group,mutation_rate, mutation_max_power)
-
-
-
-# =========================================================
-# GA end 
-# =========================================================
-
-# =========================================================
-# HOLD POSITION
-# =========================================================
-
-print("")
-print("Robot is holding its position.")
-
-while robot.step(timestep) != -1:
-
-    pass
