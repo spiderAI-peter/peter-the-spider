@@ -443,8 +443,8 @@ class spider ():
             with open(filename, "a", encoding="utf-8") as f:
                 f.write(json.dumps(self.genes) + "\n")
 
+#reads the lines from the json file as genes for data training
 def read_genes(self, filename="good_data.json"):
-    # Each line written by record_in_with_high_fit contains genes only.
     try:
         with open(filename, "r", encoding="utf-8") as f:
             records = f.readlines()
@@ -681,6 +681,7 @@ fitness_best = []
 mutation_rate = 1 #%10
 mutation_max_power = 0.2
 size = 2
+fresh_hold = 1000 #needs a good number
 
 population = []
 #create the first population 
@@ -836,6 +837,8 @@ for gen in range(generations): # this should repet this code once per generation
             exit()
 
         individual.fitness_f()
+        individual.record_in_with_high_fit(fresh_hold)
+        
 
         print(
             f"{individual.id} | "
