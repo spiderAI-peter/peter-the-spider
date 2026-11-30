@@ -1,5 +1,6 @@
 import math
 import random as rd
+import json
 import numpy as np
 import networkx as nx
 import matplotlib.pyplot as plt
@@ -435,6 +436,28 @@ class spider ():
          score *= fall_penelty
     
         self.fitness = score
+    
+    #record the genes for the NN training if fitness is good enough
+    def record_in_with_high_fit(self, fresh_hold, filename="good_data.json"):
+        if self.fitness >= fresh_hold:
+            with open(filename, "a", encoding="utf-8") as f:
+                f.write(json.dumps(self.genes) + "\n")
+
+def read_genes(self, filename="good_data.json"):
+    # Each line written by record_in_with_high_fit contains genes only.
+    try:
+        with open(filename, "r", encoding="utf-8") as f:
+            records = f.readlines()
+    except FileNotFoundError:
+        return None
+
+    for line in reversed(records):
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+
+    return None
 
 def add_record_fitness(population):
     total = 0
@@ -846,6 +869,9 @@ for gen in range(generations): # this should repet this code once per generation
 
             new_population += [child1, child2]
             group += 2
+            
+            #recording of genes for NN
+            
 
         
     average_fitness = add_record_fitness(population)
@@ -856,6 +882,8 @@ for gen in range(generations): # this should repet this code once per generation
     tree = fam_tree(population, 5, max_generations=3)
 
     display_fam_tree(tree)
+    
+    
     
     population = new_population
 
@@ -878,38 +906,3 @@ while True:
         
 
 
-# =========================================================
-# sim end
-# =========================================================
-
-#DONT bother running if you have not made sim first 
-#i dont know why youy tried looking when things have all nothing or 0
-for x in population:
-    x.fitness_f()
-
-wins = make_tournament_backets (population,size)
-for group in range (0,len(wins),2):
-    winner1 = rd.choice(wins)
-    wins.remove (winner1)
-    
-    winner2 = rd.choice(wins)
-    wins.remove (winner2)
-    
-    make_child(winner1, winner2, group,mutation_rate, mutation_max_power)
-
-
-
-# =========================================================
-# GA end 
-# =========================================================
-
-# =========================================================
-# HOLD POSITION
-# =========================================================
-
-print("")
-print("Robot is holding its position.")
-
-while robot.step(timestep) != -1:
-
-    pass
