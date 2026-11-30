@@ -9,6 +9,13 @@ import torch.nn as nn
 def relu(x):
     return max(0, x)
 
+# (x1 * w1) + (x2 * w2) + b
+def neuron(inputs, weights, bias):
+
+    result = np.dot(inputs, weights) + bias
+
+    return result
+
 def create_input(frame):
     phase = frame / 12
 
@@ -18,6 +25,8 @@ def create_input(frame):
     ])
 
     return inputs
+
+
 
 class SpiderNN(nn.Module):
 
