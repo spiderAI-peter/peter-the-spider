@@ -2,7 +2,9 @@ import math
 import torch
 import torch.nn as nn
 
-
+#no negative numbers through neuron
+def relu(x):
+    return max(0, x)
 
 def create_input(frame):
     phase = frame / 12
