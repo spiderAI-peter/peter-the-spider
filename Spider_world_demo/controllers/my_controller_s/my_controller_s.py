@@ -1,5 +1,6 @@
 import math
 import random as rd
+import numpy as np
 import networkx as nx
 import matplotlib.pyplot as plt
 from controller import Robot
@@ -330,10 +331,10 @@ while robot.step(timestep) != -1:
 
 target_x_y_cords = [5.0,0.0]
 hight_z_cords = 2
-fall_alowed = 0.09
+fall_alowed = 0.05
 inprovement_progress = 10.0
 inprovement_height = 2.0
-fall_penelty = 0.1
+fall_penelty = 0.5
 
 def distance_from_target(pos):
     flat = [i for i in range(3) if i != hight_z_cords]
@@ -378,7 +379,7 @@ class spider ():
     def randam_rads(self):
         frame = []
         for _ in range (0,24):
-            frame.append(rd.uniform(-1, 1))
+            frame.append(rd.uniform(-0.3, 0.3))
         return frame
 
 #determinds if there are now genes and need to make new ones
@@ -395,7 +396,7 @@ class spider ():
             #so the list is 2D:
             # [[0.9,0.8,-0.6,....0.5],[0.6,.....],.....]
             # [12 x [24 x numbers]]
-            return [self.randam_rads() for _ in range(0, frames)],
+            return [self.randam_rads() for _ in range(0, frames)]
         else:
             return genes
 
@@ -680,10 +681,10 @@ for i in range(1, 25):
 
 gene_movement = 0.5 # this deffines the exstent of the legs movement
 frame_time = 0.25 # this diefines how long the frame lasts 
-cycles = 25 #  this is defining the number of cycles the frames should go thorgh 
+cycles = 50 #  this is defining the number of cycles the frames should go thorgh 
 
-generations = 10
-fall_hight = 0.10 #this will define if the spider has fallen over
+generations = 30
+fall_hight = 0.22 #this will define if the spider has fallen over
 
 frame_steps = max(1, int(frame_time * 1000 / timestep)) # this should determin the number of steps that the spider takes per frame 
 
