@@ -515,7 +515,7 @@ def mutation (child, rate, max_power):
     for frame in child:
         for i in range(len(frame)):
             if rd.randint(1,11) <= rate:
-                gene += rd.uniform(-max_power, max_power)
+                frame[i] += rd.uniform(-max_power, max_power)
     return child
        
 #just fun function put together to make a child
