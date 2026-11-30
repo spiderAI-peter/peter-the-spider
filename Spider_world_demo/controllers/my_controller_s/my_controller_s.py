@@ -443,7 +443,8 @@ class spider ():
             with open(filename, "a", encoding="utf-8") as f:
                 f.write(json.dumps({
                     "genes": self.genes,
-                    "fitness": self.fitness
+                    "fitness": self.fitness,
+                    "ID": self.id
                 }) + "\n")
 
 #reads the lines from the json file as genes for data training
@@ -457,6 +458,7 @@ def read_genes(filename="good_data.json"):
     for line in reversed(records):
         try:
             record = json.loads(line)
+            return record["genes"], record["ID"]
         except json.JSONDecodeError:
             continue
 
