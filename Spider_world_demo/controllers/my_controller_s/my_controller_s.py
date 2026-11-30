@@ -498,22 +498,14 @@ def crossbreeding (par1, par2):
     child1 = []
     child2 = []
     
-    par_split1 = par1.split()
-    par_split2 = par2.split()
-    for x in range (0,12):
+    for x in range (len(par1)):
         #the part of the frame is split diffrent for fun 
         #if this breakes dont keep
         split = rd.randint(4,20)
         
-        par_first_genes1 = par_split1[x][:split]
-        par_sec_genes1 = par_split1[x][split:]
+        child1.append(par1[x][:split] + par2[x][split:]) 
+        child2.append(par2[x][:split] + par1[x][split:]) 
         
-        par_first_genes2 = par_split2[x][:split]
-        par_sec_genes2 = par_split2[x][split:]
-        
-        
-        child1.append(par_first_genes1 + par_sec_genes2)
-        child2.append(par_first_genes2 + par_sec_genes1)
         
     return child1, child2
 
