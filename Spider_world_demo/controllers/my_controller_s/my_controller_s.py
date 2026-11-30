@@ -521,22 +521,14 @@ def crossbreeding (par1, par2):
     child1 = []
     child2 = []
     
-    par_split1 = par1.split()
-    par_split2 = par2.split()
-    for x in range (0,12):
+    for x in range (len(par1)):
         #the part of the frame is split diffrent for fun 
         #if this breakes dont keep
         split = rd.randint(4,20)
         
-        par_first_genes1 = par_split1[x][:split]
-        par_sec_genes1 = par_split1[x][split:]
+        child1.append(par1[x][:split] + par2[x][split:]) 
+        child2.append(par2[x][:split] + par1[x][split:]) 
         
-        par_first_genes2 = par_split2[x][:split]
-        par_sec_genes2 = par_split2[x][split:]
-        
-        
-        child1.append(par_first_genes1 + par_sec_genes2)
-        child2.append(par_first_genes2 + par_sec_genes1)
         
     return child1, child2
 
@@ -544,9 +536,10 @@ def crossbreeding (par1, par2):
 def mutation (child, rate, max_power):
     
     for frame in child:
-        for gene in frame:
+        for i in range(len(frame)):
             if rd.randint(1,11) <= rate:
-                gene += rd.uniform(-max_power, max_power)
+                frame[i] += rd.uniform(-max_power, max_power)
+    return child
        
 #just fun function put together to make a child
 #first collect genes 
@@ -564,7 +557,7 @@ def make_child(winner1, winner2, group,mutation_rate, mutation_max_power):
     fin_child1 = mutation (child1,mutation_rate, mutation_max_power)
     fin_child2 = mutation (child2,mutation_rate, mutation_max_power)
     
-    generation = winner1["generation"] + 1
+    generation = winner1.generation + 1
     end_child1 = spider(generation, group, winner1, winner2, fin_child1 )
     end_child2 = spider(generation, group+1, winner1, winner2, fin_child2 )
     
@@ -705,9 +698,9 @@ for i in range(1, 25):
 
 gene_movement = 0.5 # this deffines the exstent of the legs movement
 frame_time = 0.25 # this diefines how long the frame lasts 
-cycles = 50 #  this is defining the number of cycles the frames should go thorgh 
+cycles = 5 #  this is defining the number of cycles the frames should go thorgh 
 
-generations = 30
+generations = 5
 fall_hight = 0.22 #this will define if the spider has fallen over
 
 frame_steps = max(1, int(frame_time * 1000 / timestep)) # this should determin the number of steps that the spider takes per frame 
@@ -877,18 +870,21 @@ for gen in range(generations): # this should repet this code once per generation
             
 
         
-    average_fitness = add_record_fitness(population)
-    fitness_history.append(average_fitness)
+ 
+    fitness_history.append(add_record_fitness(population))
     fitness_best.append(best.fitness)
-    av_fit_chart(fitness_history)
-    
-    tree = fam_tree(population, 5, max_generations=3)
+    tree = fam_tree(population, best.id, max_generations=5)
 
     display_fam_tree(tree)
     
     
     
     population = new_population
+
+av_fit_chart(fitness_history)
+av_fit_chart(fitness_best)
+display_fam_tree(tree)
+
 
 print("") # this in throy should display the generations it isnt working idk if this is because of the error leding back to the GA 
 print("==============================================")
