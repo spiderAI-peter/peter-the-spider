@@ -534,7 +534,7 @@ def make_child(winner1, winner2, group,mutation_rate, mutation_max_power):
     fin_child1 = mutation (child1,mutation_rate, mutation_max_power)
     fin_child2 = mutation (child2,mutation_rate, mutation_max_power)
     
-    generation = winner1["generation"] + 1
+    generation = winner1.generation + 1
     end_child1 = spider(generation, group, winner1, winner2, fin_child1 )
     end_child2 = spider(generation, group+1, winner1, winner2, fin_child2 )
     
