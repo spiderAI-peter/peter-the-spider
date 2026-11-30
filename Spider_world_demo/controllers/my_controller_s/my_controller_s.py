@@ -844,7 +844,7 @@ for gen in range(generations): # this should repet this code once per generation
  
     fitness_history.append(add_record_fitness(population))
     fitness_best.append(best.fitness)
-    tree = fam_tree(population, best.id, max_generations=3)
+    tree = fam_tree(population, best.id, max_generations=5)
 
     population = new_population
 
