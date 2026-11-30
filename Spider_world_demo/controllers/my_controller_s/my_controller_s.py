@@ -842,18 +842,16 @@ for gen in range(generations): # this should repet this code once per generation
 
         
  
-    
-    population = new_population
-
-    average_fitness = add_record_fitness(population) # i moved this here to see if the generations work as i think thos os causeing the code to halt befor it can get past generation 1
-    fitness_history.append(average_fitness)
+    fitness_history.append(add_record_fitness(population))
     fitness_best.append(best.fitness)
     tree = fam_tree(population, best.id, max_generations=3)
-    av_fit_chart(fitness_history)
-        
-    tree = fam_tree(population, 5, max_generations=3)
-    
-    display_fam_tree(tree)
+
+    population = new_population
+
+av_fit_chart(fitness_history, "adverege fitness")
+av_fit_chart(fitness_best, "best fitness")
+display_fam_tree(tree)
+
 
 print("") # this in throy should display the generations it isnt working idk if this is because of the error leding back to the GA 
 print("==============================================")
