@@ -740,7 +740,7 @@ while True:
         continue
 
     size = max(2, min(size, pop_count))
-    print(f"population = {pop_count}, tounament = {size}")
+    print(f"population = {pop_count}, tournament = {size}")
 
 keyboard.disable()
 
