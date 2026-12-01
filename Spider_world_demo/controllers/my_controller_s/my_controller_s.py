@@ -7,6 +7,8 @@ import matplotlib.pyplot as plt
 from matplotlib.widgets import Button
 from controller import Robot
 
+from spider_class import spider
+
 # =========================================================
 # INITIALISE ROBOT
 # =========================================================
@@ -706,7 +708,7 @@ mutation_max_power = 0.2
 
 pop_count =24
 size = 2
-fresh_hold = 1000 #needs a good number
+fresh_hold = 9
 
 def settings_menue():
     global pop_count, size, generations
@@ -918,7 +920,7 @@ for gen in range(generations): # this should repet this code once per generation
         if not evaluate(individual):# this calls the fitness function
             exit()
 
-        individual.fitness_f()
+        individual.fitness_f(fall_alowed,inprovement_progress,inprovement_height,fall_penelty)
         individual.record_in_with_high_fit(fresh_hold)
         
 
