@@ -708,7 +708,28 @@ pop_count =24
 size = 2
 fresh_hold = 1000 #needs a good number
 
+def settings_menue():
+    global pop_count, size, generations
 
+    values = {"pop": pop_count, "size": size, "gens": generations}
+
+    options = {
+        "pop":  ("Population", 2, 4, 300),
+        "size": ("Tournament size", 1, 2, 10),
+        "gens": ("Generations", 1, 1, 100),
+    }
+
+    fig = plt.figure(figsize=(6, 4))
+
+    fig.suptitle("GA settings")
+
+    buttons = []
+
+    def add_buttons(position, lable, action):
+        button = Button(fig.add_axes(position), lable)
+        button.on_clicked(action)
+        buttons.append(button)
+        
 
 population = []
 #create the first population 
