@@ -777,7 +777,7 @@ for i in range(1, pop_count + 1):
 
 gene_movement = 0.5 # this deffines the exstent of the legs movement
 frame_time = 0.25 # this diefines how long the frame lasts 
-cycles = 300 #  this is defining the number of cycles the frames should go thorgh 
+cycles = 30 #  this is defining the number of cycles the frames should go thorgh 
 
 generations = 5
 fall_hight = 0.22 #this will define if the spider has fallen over
