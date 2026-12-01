@@ -889,6 +889,16 @@ def evaluate(individual): # this should evaluate the hights and distances and if
 
     return True
 
+settings_menue()
+
+population = []
+#create the first population 
+for i in range(1, pop_count + 1):
+
+    individual = spider(1, i)
+
+    population.append(individual)
+
 pop_size = len(population) # this determins the population size
 best = None # this is the begining of storeing the best spider.
 
