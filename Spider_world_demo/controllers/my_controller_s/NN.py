@@ -29,6 +29,15 @@ def create_input(frame):
 
     return inputs
 
+def calculate_loss(actual, predicted):
+
+    difference = actual - predicted
+
+    squared_difference = difference ** 2
+
+    loss = np.mean(squared_difference)
+
+    return loss
 
 
 class SpiderNN:
