@@ -664,11 +664,12 @@ def display_fam_tree(tree):
 
     build_tree(tree, "root", 0)
 
-    plt.figure(figsize=(12, 8))
+    fig, ax = plt.subplots(figsize=(12, 8), layout="constrained")
 
     nx.draw(
         graph,
         positions,
+        ax=ax,
         labels=labels,
         with_labels=True,
         node_size=2500,
@@ -689,11 +690,11 @@ def display_fam_tree(tree):
                 else min(fitness_values) + 1
             )
         ),
+        ax = ax,
         label="Fitness"
     )
 
     plt.axis("off")
-    plt.tight_layout()
     plt.show()
 
 
