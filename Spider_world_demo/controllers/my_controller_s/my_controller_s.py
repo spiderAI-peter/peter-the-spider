@@ -726,15 +726,15 @@ while True:
         continue
     last_key =  key
 
-    if key == ord("P"):
+    if key == ord("p"):
         pop_count += 2
-    elif key == ord("O"):
+    elif key == ord("o"):
         pop_count = max(2, pop_count - 2)
-    elif key == ord("T"):
+    elif key == ord("t"):
         size +=1 
-    elif key == ord("R"):
+    elif key == ord("r"):
         size -= 1
-    elif key == ord("G"):
+    elif key == ord("g"):
         break
     else:
         continue
