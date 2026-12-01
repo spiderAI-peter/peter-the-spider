@@ -729,7 +729,31 @@ def settings_menue():
         button = Button(fig.add_axes(position), lable)
         button.on_clicked(action)
         buttons.append(button)
-        
+
+    def add_row(key, y):
+        name, step, low, high = options[key]
+        text = fig.text(0.40, y + 0.04, f"{name}: {values[key]}", ha = "center")
+
+        def change_ammount(ammount):
+            values[key] = max(low, min(high, values[key] + ammount))
+            text.set_text(f"{name}: {values[key]}")
+            fig.canvas.draw_idle()
+
+        add_buttons([0.70, y, 0.10, 0.10], "-", lambda event: change_ammount(-step))
+        add_buttons([0.83, y, 0.10, 0.10], "+", lambda event: change_ammount(step))
+
+    add_row("pop", 0.65)
+    add_row("size", 0.48)
+    add_row("gens", 0.31)
+
+    add_buttons[[0.35, 0.08, 0.30, 0.12], "Start", lambda event: plt.close(fig)]
+
+    plt.show()
+
+    pop_count = values["pop"]
+    size = min(values["size"], pop_count)
+    generations = values["gens"]
+
 
 population = []
 #create the first population 
