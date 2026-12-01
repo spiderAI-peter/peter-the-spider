@@ -889,7 +889,7 @@ if run_ga:
             if not evaluate(individual):
                 exit()
 
-            individual.fitness_f()
+            individual.fitness_f(fall_alowed, inprovement_progress, inprovement_height, fall_penelty)
 
             print(
                 f"{individual.id} | "
