@@ -706,46 +706,6 @@ pop_count =24
 size = 2
 fresh_hold = 1000 #needs a good number
 
-keyboard = robot.getKeyboard()
-keyboard.enable(timestep)
-last_key = -1
-
-print("click the 3D view, then use these keys:")
-print("P = more population, O = less population")
-print("T = bigger tournament, R = smaller tournament")
-print("G = start")
-print(f"population = {pop_count}, tournament = {size}")
-
-while True:
-    if robot.step(timestep) == -1:
-        exit()
-
-    key = keyboard.getKey()
-
-    if key != -1:
-        print(f"key detected: {key}")
-
-    if key == last_key:
-        continue
-    last_key =  key
-
-    if key == ord("P"):
-        pop_count += 2
-    elif key == ord("O"):
-        pop_count = max(2, pop_count - 2)
-    elif key == ord("T"):
-        size +=1 
-    elif key == ord("R"):
-        size -= 1
-    elif key == ord("G"):
-        break
-    else:
-        continue
-
-    size = max(2, min(size, pop_count))
-    print(f"population = {pop_count}, tournament = {size}")
-
-keyboard.disable()
 
 
 population = []
