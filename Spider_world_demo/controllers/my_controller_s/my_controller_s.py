@@ -711,9 +711,9 @@ keyboard.enable(timestep)
 last_key = -1
 
 print("click the 3D view, then use these keys:")
-print("p = more population, o = less population")
-print("t = bigger tournament, r = smaller tournament")
-print("g = start")
+print("P = more population, O = less population")
+print("T = bigger tournament, R = smaller tournament")
+print("G = start")
 print(f"population = {pop_count}, tournament = {size}")
 
 while True:
