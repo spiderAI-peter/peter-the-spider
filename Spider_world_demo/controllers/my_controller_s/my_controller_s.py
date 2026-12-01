@@ -746,7 +746,7 @@ def settings_menue():
     add_row("size", 0.48)
     add_row("gens", 0.31)
 
-    add_buttons[[0.35, 0.08, 0.30, 0.12], "Start", lambda event: plt.close(fig)]
+    add_buttons([0.35, 0.08, 0.30, 0.12], "Start", lambda event: plt.close(fig))
 
     plt.show()
 
