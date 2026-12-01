@@ -97,3 +97,24 @@ class SpiderNN:
             self.biases[i] -= learning_rate * bias_gradients[i]
 
 
+model = SpiderNN()
+
+# Generate one input
+inputs = create_input(0)
+
+# Example target: 24 joint angles
+actual = np.random.uniform(-1, 1, 24)
+
+# Forward propagation
+predicted = model.forward(inputs)
+
+# Calculate loss
+loss = calculate_loss(actual, predicted)
+
+# Backpropagation
+gradients = model.backward(actual)
+
+# Update weights
+model.update_weights(gradients, 0.001)
+
+print("Loss:", loss)
