@@ -6,7 +6,7 @@ import networkx as nx
 import matplotlib.pyplot as plt
 from controller import Robot
 
-import spider_class as spider
+from spider_class import spider
 
 # =========================================================
 # INITIALISE ROBOT
