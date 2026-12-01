@@ -4,7 +4,7 @@ import numpy as np
 
 #no negative numbers through neuron
 def relu(x):
-    return max(0, x)
+    return np.maximum(0, x)
 
 # (x1 * w1) + (x2 * w2) + b
 def neuron(inputs, weights, bias):
@@ -43,7 +43,11 @@ class SpiderNN:
         self.biases = [np.zeros(64), np.zeros(64), np.zeros(24)]
 
     def forward(self, x):
-        x = np.asarray(x, dtype=float)
-        x = np.maximum(0, np.dot(x, self.weights[0]) + self.biases[0])
-        x = np.maximum(0, np.dot(x, self.weights[1]) + self.biases[1])
-        return np.dot(x, self.weights[2]) + self.biases[2]
+
+        x = hidden_layer(x, self.weights[0], self.biases[0])
+
+        x = hidden_layer(x, self.weights[1], self.biases[1])
+
+        x = np.dot(x, self.weights[2]) + self.biases[2]
+
+        return x
