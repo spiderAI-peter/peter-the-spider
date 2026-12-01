@@ -44,6 +44,37 @@ def calculate_loss(actual, predicted):
 
     return loss
 
+def train_network(model, X_train, y_train, epochs, learning_rate):
+
+    for epoch in range(epochs):
+
+        total_loss = 0
+
+        # Randomise training example order
+        order = np.random.permutation(len(X_train))
+
+        for i in order:
+
+            inputs = X_train[i]
+            actual = y_train[i]
+
+            # Forward propagation
+            predicted = model.forward(inputs)
+
+            # Calculate loss
+            loss = calculate_loss(actual, predicted)
+
+            total_loss += loss
+
+            # Backpropagation
+            gradients = model.backward(actual)
+
+            # Update weights
+            model.update_weights(gradients, learning_rate)
+
+        # Average loss for this epoch
+        average_loss = total_loss / len(X_train)
+
 
 class SpiderNN:
 
