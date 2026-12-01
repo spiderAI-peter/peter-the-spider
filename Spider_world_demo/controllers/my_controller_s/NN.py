@@ -46,7 +46,7 @@ def calculate_loss(actual, predicted):
 
 def train_network(model, X_train, y_train, epochs, learning_rate):
 
-    for epoch in range(epochs):
+    for _ in range(epochs):
 
         total_loss = 0
 
@@ -74,6 +74,22 @@ def train_network(model, X_train, y_train, epochs, learning_rate):
 
         # Average loss for this epoch
         average_loss = total_loss / len(X_train)
+        
+    #reads the lines from the json file as genes for data training
+def read_genes(filename="good_data.json"):
+    try:
+        with open(filename, "r", encoding="utf-8") as f:
+            records = f.readlines()
+    except FileNotFoundError:
+        return None
+
+    for line in reversed(records):
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+
+    return None
 
 
 class SpiderNN:

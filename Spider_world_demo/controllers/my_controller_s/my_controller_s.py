@@ -343,21 +343,7 @@ def distance_from_target(pos):
     flat = [i for i in range(3) if i != hight_z_cords]
     return math.sqrt(sum((pos[i] - t) ** 2 for i, t in zip(flat, target_x_y_cords)))
 
-#reads the lines from the json file as genes for data training
-def read_genes(filename="good_data.json"):
-    try:
-        with open(filename, "r", encoding="utf-8") as f:
-            records = f.readlines()
-    except FileNotFoundError:
-        return None
 
-    for line in reversed(records):
-        try:
-            record = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-
-    return None
 
 def add_record_fitness(population):
     total = 0
