@@ -1,6 +1,7 @@
 import math
 import numpy as np
 
+learning_rate = 0.001
 
 #no negative numbers through neuron
 def relu(x):
@@ -84,3 +85,15 @@ class SpiderNN:
 
         dw2 = np.outer(self.a1, delta2)
         db2 = delta2
+        
+    def update_weights(self, gradients, learning_rate):
+
+        weight_gradients, bias_gradients = gradients
+
+        for i in range(3):
+
+            self.weights[i] -= learning_rate * weight_gradients[i]
+
+            self.biases[i] -= learning_rate * bias_gradients[i]
+
+
