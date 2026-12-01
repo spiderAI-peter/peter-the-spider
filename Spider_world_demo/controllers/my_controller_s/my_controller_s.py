@@ -8,6 +8,7 @@ from matplotlib.widgets import Button
 from controller import Robot
 
 from spider_class import spider
+from NN import SpiderNN, create_input, calculate_loss
 
 # =========================================================
 # INITIALISE ROBOT
