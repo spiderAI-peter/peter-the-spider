@@ -332,18 +332,22 @@ while robot.step(timestep) != -1:
 # GA start 
 # =========================================================
 
+# Sets the target for the spider to reach
 target_x_y_cords = [5.0,0.0]
 hight_z_cords = 2
 fall_alowed = 0.05
+# How much progress towards target is then rewarded 
 inprovement_progress = 10.0
+# How much improvement in height is then rewarded 
 inprovement_height = 2.0
 fall_penelty = 0.5
 
 def distance_from_target(pos):
+    # Finds the coordinate indexes of the horizontal plane
     flat = [i for i in range(3) if i != hight_z_cords]
     return math.sqrt(sum((pos[i] - t) ** 2 for i, t in zip(flat, target_x_y_cords)))
 
-#reads the lines from the json file as genes for data training
+# Reads the lines from the json file as genes for data training
 def read_genes(filename="good_data.json"):
     try:
         with open(filename, "r", encoding="utf-8") as f:
@@ -359,6 +363,7 @@ def read_genes(filename="good_data.json"):
 
     return None
 
+# Calculates average fitness of the entire population
 def add_record_fitness(population):
     total = 0
     for ind in population:
@@ -366,6 +371,7 @@ def add_record_fitness(population):
     
     return total/len(population)
 
+# Searches for an individual using their ID
 def find_individual(population,id):
     find = int(id.rsplit("R", 1)[1])
     for individual in population:
@@ -395,9 +401,9 @@ def fam_tree(population, id, max_generations=3):
         }
 
 
-#make size x for testing
-#just the brackets of being randomly made 
-#this can have repeats 
+# Make size x for testing
+# Just the brackets of being randomly made 
+# This can have repeats 
 def make_tournament_backets (population, size):
     wins = []
     
@@ -411,12 +417,12 @@ def make_tournament_backets (population, size):
     
     return wins
 
-#when give the amount of individules find the one with highest fit 
-#value and selects them to win with the highest number
+# When given the amount of individules find the one with highest fit 
+# Value and selects them to win with the highest number
 def tournament (backets):
     return max(backets, key=lambda individual: individual.fitness)
 
-#given 2 partents and mix their genes around for each frame 
+# Given 2 partents and mix their genes around for each frame 
 def crossbreeding (par1, par2):
     child1 = []
     child2 = []
@@ -537,6 +543,7 @@ def display_fam_tree(tree):
 
     plt.figure(figsize=(12, 8))
 
+    # Draws the family tree with labels and colours based on fitness
     nx.draw(
         graph,
         positions,
@@ -567,9 +574,11 @@ def display_fam_tree(tree):
     plt.tight_layout()
     plt.show()
 
+# average fitness of each gen
+fitness_history = [] 
 
-fitness_history = []
-fitness_best = []
+# highest fitness of each gen
+fitness_best = [] 
 
 mutation_rate = 1 #%10
 mutation_max_power = 0.2
@@ -577,11 +586,14 @@ size = 2
 fresh_hold = 9
 
 population = []
+
 #create the first population 
 for i in range(1, 25):
 
+    # New spider with original ID
     individual = spider(1, i)
 
+    # adds new spider to population
     population.append(individual)
 
 # =========================================================
@@ -596,20 +608,25 @@ for i in range(1, 25):
 
 #also when doing the moving remember 12 frames will be done 25 times for now 
 
-gene_movement = 0.5 # this deffines the exstent of the legs movement
-frame_time = 0.25 # this diefines how long the frame lasts 
-cycles = 5 #  this is defining the number of cycles the frames should go thorgh 
+# This deffines the exstent of the legs movement
+gene_movement = 0.5 
+
+# This diefines how long the frame lasts
+frame_time = 0.25  
+
+# This is defining the number of cycles the frames should go thorgh
+cycles = 5  
 
 generations = 5
-fall_hight = 0.22 #this will define if the spider has fallen over
+fall_hight = 0.22 # This will define if the spider has fallen over
 
-frame_steps = max(1, int(frame_time * 1000 / timestep)) # this should determin the number of steps that the spider takes per frame 
+frame_steps = max(1, int(frame_time * 1000 / timestep)) # This should determin the number of steps that the spider takes per frame 
 
-joint_types = ["hip_joint","thigh_joint","knee_joint"] # this is defining the types of joints 
+joint_types = ["hip_joint","thigh_joint","knee_joint"] # This is defining the types of joints 
 
-joint_order = [f"{leg}_{joint}" for leg in all_legs for joint in joint_types] # this is deffining if the legs and joint are in joint types and in all legs 
+joint_order = [f"{leg}_{joint}" for leg in all_legs for joint in joint_types] # This is deffining if the legs and joint are in joint types and in all legs 
 
-standing_pose = {} # this is makeing an empty directory for the standing pose 
+standing_pose = {} # This is makeing an empty directory for the standing pose 
 
 for leg in right_legs:
     standing_pose[f"{leg}_hip_joint"] = TARGET_ANGLES["R"]["hip_joint"] # this is adding the right hip joint into the standing pose directory 
@@ -750,14 +767,19 @@ for gen in range(generations): # this should repet this code once per generation
             wins += make_tournament_backets(population, size)
 
         
-
+        # Starts assigning new IDs to the new spiders in the new gen
         group = 1
 
+        # Continues selecting parents until the new population reaches the required size
+        # Also checks that at least two winners remain available for breeding
         while len(new_population) < pop_size and len(wins) >= 2: # this checks the new population against the original and fills it out
 
+            # Randomly picks the first parent from the winners 
             winner1 = rd.choice(wins)
+            # Removes the winner so it can't be picked again - to make the new spiders more diverse
             wins.remove(winner1)
 
+            # Same as above but for the second parent
             winner2 = rd.choice(wins)
             wins.remove(winner2)
 
@@ -770,7 +792,7 @@ for gen in range(generations): # this should repet this code once per generation
             
 
         
- 
+ # These add data to our records about the populations of spiders
     fitness_history.append(add_record_fitness(population))
     fitness_best.append(best.fitness)
     tree = fam_tree(population, best.id, max_generations=5)
@@ -786,8 +808,9 @@ av_fit_chart(fitness_best)
 display_fam_tree(tree)
 
 
-print("") # this in throy should display the generations it isnt working idk if this is because of the error leding back to the GA 
+print("") # this in theory should display the generations it isnt working idk if this is because of the error leding back to the GA 
 print("==============================================")
+# Displays the ID and fitness of the best performing spiders
 print(f"REPLAYING BEST: {best.id}  fitness = {best.fitness:.4f}")
 print("==============================================")
 
