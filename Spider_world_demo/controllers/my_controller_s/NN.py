@@ -1,5 +1,6 @@
 import math
 import numpy as np
+import json
 
 learning_rate = 0.001
 
@@ -43,6 +44,53 @@ def calculate_loss(actual, predicted):
     loss = np.mean(squared_difference)
 
     return loss
+
+def train_network(model, X_train, y_train, epochs, learning_rate):
+
+    for _ in range(epochs):
+
+        total_loss = 0
+
+        # Randomise training example order
+        order = np.random.permutation(len(X_train))
+
+        for i in order:
+
+            inputs = X_train[i]
+            actual = y_train[i]
+
+            # Forward propagation
+            predicted = model.forward(inputs)
+
+            # Calculate loss
+            loss = calculate_loss(actual, predicted)
+
+            total_loss += loss
+
+            # Backpropagation
+            gradients = model.backward(actual)
+
+            # Update weights
+            model.update_weights(gradients, learning_rate)
+
+        # Average loss for this epoch
+        average_loss = total_loss / len(X_train)
+        
+    #reads the lines from the json file as genes for data training
+def read_genes(filename="good_data.json"):
+    try:
+        with open(filename, "r", encoding="utf-8") as f:
+            records = f.readlines()
+    except FileNotFoundError:
+        return None
+
+    for line in reversed(records):
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+
+    return None
 
 
 class SpiderNN:
