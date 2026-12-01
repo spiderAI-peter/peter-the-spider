@@ -722,6 +722,9 @@ while True:
 
     key = keyboard.getKey()
 
+    if key != -1:
+        print(f"key detected: {key}")
+
     if key == last_key:
         continue
     last_key =  key
