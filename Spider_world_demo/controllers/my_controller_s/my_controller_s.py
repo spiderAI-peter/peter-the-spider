@@ -4,9 +4,11 @@ import json
 import numpy as np
 import networkx as nx
 import matplotlib.pyplot as plt
+from matplotlib.widgets import Button
 from controller import Robot
 
 from spider_class import spider
+from NN import SpiderNN, create_input, calculate_loss
 
 # =========================================================
 # INITIALISE ROBOT
@@ -345,6 +347,29 @@ def distance_from_target(pos):
 
 
 
+def read_training_genes (filename="good_data.json"):
+    try:
+        with open(filename, "r", encoding="utf-8") as f:
+            records = f.readlines()
+    except FileNotFoundError:
+        return []
+
+    all_genes = []
+    seen = set()
+
+    for line in records:
+        try:
+            genes = json.loads(line)["genes"]
+        except (json.JSONDecodeError, KeyError):
+            continue
+
+        marker = json.dumps(genes) 
+        if marker not in seen:
+            seen.add(marker)
+            all_genes.append(genes)
+
+    return all_genes
+
 def add_record_fitness(population):
     total = 0
     for ind in population:
@@ -379,6 +404,8 @@ def fam_tree(population, id, max_generations=3):
             "mother": store_individual(individual.mother, generation + 1),
             "father": store_individual(individual.father, generation + 1),
         }
+
+    return store_individual(start, 1)
 
 
 #make size x for testing
@@ -459,7 +486,7 @@ def av_fit_chart(fitness_history):
 
     plt.show()
     
-def av_fit_chart(fitness_high):
+def best_fit_chart(fitness_high):
     plt.plot(fitness_high)
 
     plt.xlabel("Generation")
@@ -521,11 +548,12 @@ def display_fam_tree(tree):
 
     build_tree(tree, "root", 0)
 
-    plt.figure(figsize=(12, 8))
+    fig, ax = plt.subplots(figsize=(12, 8), layout="constrained")
 
     nx.draw(
         graph,
         positions,
+        ax=ax,
         labels=labels,
         with_labels=True,
         node_size=2500,
@@ -546,11 +574,11 @@ def display_fam_tree(tree):
                 else min(fitness_values) + 1
             )
         ),
+        ax = ax,
         label="Fitness"
     )
 
     plt.axis("off")
-    plt.tight_layout()
     plt.show()
 
 
@@ -559,16 +587,73 @@ fitness_best = []
 
 mutation_rate = 1 #%10
 mutation_max_power = 0.2
+
+pop_count =24 
+run_ga = True
 size = 2
 fresh_hold = 9
 
-population = []
-#create the first population 
-for i in range(1, 25):
+def settings_menue():
+    global pop_count, size, generations, run_ga
 
-    individual = spider(1, i)
+    values = {"pop": pop_count, "size": size, "gens": generations}
 
-    population.append(individual)
+    options = {
+        "pop":  ("Population", 2, 4, 300),
+        "size": ("Tournament size", 1, 2, 10),
+        "gens": ("Generations", 1, 1, 100),
+    }
+
+    fig = plt.figure(figsize=(6, 4))
+
+    fig.suptitle("GA settings")
+
+    buttons = []
+
+    def add_buttons(position, lable, action):
+        button = Button(fig.add_axes(position), lable)
+        button.on_clicked(action)
+        buttons.append(button)
+
+    def add_row(key, y):
+        name, step, low, high = options[key]
+        text = fig.text(0.40, y + 0.04, f"{name}: {values[key]}", ha = "center")
+
+        def change_ammount(ammount):
+            values[key] = max(low, min(high, values[key] + ammount))
+            text.set_text(f"{name}: {values[key]}")
+            fig.canvas.draw_idle()
+
+        add_buttons([0.70, y, 0.10, 0.10], "-", lambda event: change_ammount(-step))
+        add_buttons([0.83, y, 0.10, 0.10], "+", lambda event: change_ammount(step))
+
+    add_row("pop", 0.65)
+    add_row("size", 0.48)
+    add_row("gens", 0.31)
+
+    add_buttons([0.35, 0.08, 0.30, 0.12], "Start", lambda event: plt.close(fig))
+
+    mode = {"ga": run_ga}
+    mode_button = Button(fig.add_axes([0.70, 0.08, 0.25, 0.12]), "GA + NN" if run_ga else "NN only")
+
+    def toggle_mode(event):
+        mode["ga"] = not mode["ga"]
+        mode_button.label.set_text("GA + NN" if mode["ga"] else "NN only")
+        fig.canvas.draw_idle()
+
+    mode_button.on_clicked(toggle_mode)
+    buttons.append(mode_button)
+    fig.text(0.82, 0.22, "Mode", ha="center")
+
+
+    plt.show()
+
+    pop_count = values["pop"]
+    size = min(values["size"], pop_count)
+    generations = values["gens"]
+    run_ga = mode["ga"]
+
+
 
 # =========================================================
 # sim starts
@@ -584,7 +669,7 @@ for i in range(1, 25):
 
 gene_movement = 0.5 # this deffines the exstent of the legs movement
 frame_time = 0.25 # this diefines how long the frame lasts 
-cycles = 5 #  this is defining the number of cycles the frames should go thorgh 
+cycles = 30 #  this is defining the number of cycles the frames should go thorgh 
 
 generations = 5
 fall_hight = 0.22 #this will define if the spider has fallen over
@@ -661,25 +746,27 @@ def evaluate(individual): # this should evaluate the hights and distances and if
     individual.genes = get_frames(individual)# this unwraps the genes and saves them back to the spider.
 
     individual.hights = [] # clears the spider before the test
-    individual.distance = []
+    individual.distance = 0
+    individual.fallen = False
 
     if not go_to_standing():# stands the spider up
         return False
 
-    start = gps.getValues() # this is for recording the x,y and z axis and flags saying if it hasnt fallen yet
+    start = gps.getValues() # where the movement starts
+    individual.start_distance = distance_from_target(start)
     fell = False
 
-    for _ in range(cycles): # this lloop repetes 25 times 
-        for frame in individual.genes: # this repets thorgh the 12 frames 
+    for _ in range(cycles): # repeats the 12 frames 
+        for frame in individual.genes: # goes through the 12 frames
 
-            apply_frame(frame) # moves all 24 joints on the frames 
+            apply_frame(frame) # moves all 24 joints on the frames
 
-            for _ in range(frame_steps):# this allows for the legs to aculle move 
+            for _ in range(frame_steps):# this allows for the legs to actually move
 
                 if robot.step(timestep) == -1:
                     return False
 
-            z = gps.getValues()[2] # this reads the bodys hight 
+            z = gps.getValues()[2] # this reads the bodys hight
 
             individual.hights.append(z)
 
@@ -692,54 +779,147 @@ def evaluate(individual): # this should evaluate the hights and distances and if
 
     end = gps.getValues() # these reads the final position
 
-    individual.distance = end[0] - start[0]
+    individual.distance = distance_from_target(end) # distance LEFT to the target (smaller = better)
+    individual.fallen = fell # so the fall penelty in fitness_f actually works
 
     return True
 
-pop_size = len(population) # this determins the population size
-best = None # this is the begining of storeing the best spider.
+# =========================================================
+# NN HELPERS
+# =========================================================
 
-for gen in range(generations): # this should repet this code once per generation
+def best_recorded_gait(filename="good_data.json"):
+    best = None
+    try:
+        with open(filename, "r", encoding="utf-8") as f:
+            for line in f:
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if best is None or rec["fitness"] > best["fitness"]:
+                    best = rec
+    except FileNotFoundError:
+        return None
 
-    print("")
-    print("==============================================")
-    print(f"GENERATION {gen + 1}")
-    print("==============================================")
+    if best is None:
+        return None
+    return best["genes"], best.get("ID", "?"), best["fitness"]
+
+# this is used to save the GA records 
+def all_recorded_gaits(filename="good_data.json"):
+    gaits = []
+    try:
+        with open(filename, "r", encoding="utf-8") as f:
+            for line in f:
+                try:
+                    gaits.append(json.loads(line)["genes"])
+                except (json.JSONDecodeError, KeyError):
+                    continue
+    except FileNotFoundError:
+        pass
+    return gaits
+
+# this is takeing the base frames and takeing the frames from ga
+def make_nn_input(frame, ga_frame):
+    return np.concatenate([create_input(frame), np.array(ga_frame)])
+
+# trains the NN
+def train_nn(model, ga_gaits, target_genes, lr=0.01):
+    samples = [(f, g[f], target_genes[f]) for g in ga_gaits for f in range(12)]
+    epochs = max(100, 120000 // len(samples))
+
+    for epoch in range(epochs):
+        rd.shuffle(samples)
+        total = 0
+        for f, ga_frame, target in samples:
+            target = np.array(target)
+            predicted = model.forward(make_nn_input(f, ga_frame))
+            total += calculate_loss(target, predicted)
+            gradients = model.backward(target)
+            model.update_weights(gradients, lr)
+        if epoch % max(1, epochs // 10) == 0:
+            print(f"NN epoch {epoch}/{epochs} | loss = {total / len(samples):.5f}")
+
+# the GA's gait goes into the NN
+def nn_to_frames(model, ga_genes):
+    return [model.forward(make_nn_input(f, ga_genes[f])).tolist() for f in range(12)]
+
+
+# plays a list of frames over and over
+def play_forever(frames):
+    reset_robot()
+    go_to_standing()
+    while True:
+        for frame in frames:
+            apply_frame(frame)
+            for _ in range(frame_steps):
+                if robot.step(timestep) == -1:
+                    exit()
+
+
+
+
+settings_menue()
+
+overall_best = None  # this is the over all best spider 
+best = None
+population = []
+
+if run_ga:
+
     
-    new_population = [] # defines the new poulation
-    
-    for individual in population: #this puts the robot back to the start
+    for i in range(1, pop_count + 1):
+        population.append(spider(1, i))
 
-        reset_robot() # this runs a test 
+    pop_size = len(population) 
 
-        if not evaluate(individual):# this calls the fitness function
-            exit()
+    for gen in range(generations):
 
-        individual.fitness_f(fall_alowed,inprovement_progress,inprovement_height,fall_penelty)
-        individual.record_in_with_high_fit(fresh_hold)
-        
+        print("")
+        print("==============================================")
+        print(f"GENERATION {gen + 1}")
+        print("==============================================")
 
-        print(
-            f"{individual.id} | "
-            f"distance traveld = {individual.distance:.3f} m | "
-            f"fitness = {individual.fitness:.4f}" # this shuld give the distance traveld
-        )
+        # evaluate the entier generation 
+        for individual in population:
 
-        best = max(population, key=lambda s: s.fitness) # this should give the best population
+            reset_robot()
+
+            if not evaluate(individual):
+                exit()
+
+            individual.fitness_f()
+
+            print(
+                f"{individual.id} | "
+                f"distance left = {individual.distance:.3f} m | "
+                f"fitness = {individual.fitness:.4f}"
+            )
+
+        best = max(population, key=lambda s: s.fitness)
         print(f"Best of this generation: {best.id} fitness = {best.fitness:.4f}")
 
-        if gen == generations: # checks if gen == generations an if so then it brakes 
+        # the following code will save the ga output 
+        best.record_in_with_high_fit(0)
+
+        if overall_best is None or best.fitness > overall_best.fitness:
+            overall_best = best
+
+        fitness_history.append(add_record_fitness(population))
+        fitness_best.append(best.fitness)
+
+        if gen == generations - 1:
             break
 
         wins = []
-        while len(wins) < pop_size:# makes the wins 
+        while len(wins) < pop_size:
             wins += make_tournament_backets(population, size)
 
-        
-
+        new_population = []
         group = 1
 
-        while len(new_population) < pop_size and len(wins) >= 2: # this checks the new population against the original and fills it out
+        while len(new_population) < pop_size and len(wins) >= 2:
 
             winner1 = rd.choice(wins)
             wins.remove(winner1)
@@ -747,47 +927,56 @@ for gen in range(generations): # this should repet this code once per generation
             winner2 = rd.choice(wins)
             wins.remove(winner2)
 
-            child1, child2 = make_child(winner1, winner2, group,mutation_rate, mutation_max_power)
+            child1, child2 = make_child(winner1, winner2, group, mutation_rate, mutation_max_power)
 
             new_population += [child1, child2]
             group += 2
-            
-            #recording of genes for NN
-            
 
-        
- 
-    fitness_history.append(add_record_fitness(population))
-    fitness_best.append(best.fitness)
-    tree = fam_tree(population, best.id, max_generations=5)
-
-    display_fam_tree(tree)
-    
-    
-    
-    population = new_population
-
-av_fit_chart(fitness_history)
-av_fit_chart(fitness_best)
-display_fam_tree(tree)
+        population = new_population
 
 
-print("") # this in throy should display the generations it isnt working idk if this is because of the error leding back to the GA 
+record = best_recorded_gait()
+
+if record is None:
+    print("good_data.json is empty or missing - run once in 'GA + NN' mode first.")
+    exit()
+
+target_genes, target_id, target_fitness = record
+ga_gaits = all_recorded_gaits()
+
+print("")
 print("==============================================")
-print(f"REPLAYING BEST: {best.id}  fitness = {best.fitness:.4f}")
+print(f"TRAINING NN: {len(ga_gaits)} GA gaits in -> best gait {target_id} (fitness {target_fitness:.4f}) out")
 print("==============================================")
 
+nn_model = SpiderNN(n_inputs=26)
+train_nn(nn_model, ga_gaits, target_genes)
+
+nn_frames = nn_to_frames(nn_model, ga_gaits[-1])
+
+record = best_recorded_gait()
+
+if record is None:
+    print("good_data.json is empty or missing - run once in 'GA + NN' mode first.")
+    exit()
+
+nn_spider = spider(0, 0, genes=nn_frames)
 reset_robot()
-go_to_standing()
+if not evaluate(nn_spider):
+    exit
+nn_spider.fitness_f()
 
-while True:
-    for frame in get_frames(best):
-        apply_frame(frame)
-        for _ in range(frame_steps):
-            if robot.step(timestep) == -1:
-                exit
+print("")
+print(f"NN gait : fitness = {nn_spider.fitness:.4f} | distance left = {nn_spider.distance:.3f} m")
+print(f"(good_data.json target had fitness = {target_fitness:.4f})")
 
+if run_ga:
+    av_fit_chart(fitness_history)
+    best_fit_chart(fitness_best)
+    display_fam_tree(fam_tree(population, best.id, max_generations=5))
 
-        
-
-
+print("")
+print("==============================================")
+print("REPLAYING NN GAIT")
+print("==============================================")
+play_forever(nn_frames)

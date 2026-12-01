@@ -95,10 +95,10 @@ def read_genes(filename="good_data.json"):
 
 class SpiderNN:
 
-    def __init__(self):
-        # NumPy dense layers: 2 -> 64 -> 64 -> 24.
+    def __init__(self, n_inputs=2):
+        
         self.weights = [
-            np.random.uniform(-np.sqrt(6 / 66), np.sqrt(6 / 66), (2, 64)),
+            np.random.uniform(-np.sqrt(6 / (n_inputs + 64)), np.sqrt(6 / (n_inputs + 64)), (n_inputs, 64)),
             np.random.uniform(-np.sqrt(6 / 128), np.sqrt(6 / 128), (64, 64)),
             np.random.uniform(-np.sqrt(6 / 88), np.sqrt(6 / 88), (64, 24)),
         ]
@@ -133,7 +133,17 @@ class SpiderNN:
 
         dw2 = np.outer(self.a1, delta2)
         db2 = delta2
-        
+
+        # Hidden layer 1
+        delta1 = np.dot(delta2, self.weights[1].T)
+        delta1 = delta1 * relu_back(self.z1)
+
+        dw1 = np.outer(self.input, delta1)
+        db1 = delta1
+
+        # update_weights() expects (weight_gradients, bias_gradients)
+        return [dw1, dw2, dw3], [db1, db2, db3]
+
     def update_weights(self, gradients, learning_rate):
 
         weight_gradients, bias_gradients = gradients
@@ -145,24 +155,25 @@ class SpiderNN:
             self.biases[i] -= learning_rate * bias_gradients[i]
 
 
-model = SpiderNN()
+if __name__ == "__main__":
+    model = SpiderNN()
 
-# Generate one input
-inputs = create_input(0)
+    # Generate one input
+    inputs = create_input(0)
 
-# Example target: 24 joint angles
-actual = np.random.uniform(-1, 1, 24)
+    # Example target: 24 joint angles
+    actual = np.random.uniform(-1, 1, 24)
 
-# Forward propagation
-predicted = model.forward(inputs)
+    # Forward propagation
+    predicted = model.forward(inputs)
 
-# Calculate loss
-loss = calculate_loss(actual, predicted)
+    # Calculate loss
+    loss = calculate_loss(actual, predicted)
 
-# Backpropagation
-gradients = model.backward(actual)
+    # Backpropagation
+    gradients = model.backward(actual)
 
-# Update weights
-model.update_weights(gradients, 0.001)
+    # Update weights
+    model.update_weights(gradients, 0.001)
 
-print("Loss:", loss)
+    print("Loss:", loss)
