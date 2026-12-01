@@ -677,7 +677,7 @@ fitness_best = []
 mutation_rate = 1 #%10
 mutation_max_power = 0.2
 size = 2
-fresh_hold = 1000 #needs a good number
+fresh_hold = 9
 
 population = []
 #create the first population 

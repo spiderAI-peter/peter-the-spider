@@ -2,9 +2,6 @@ import math
 import numpy as np
 
 
-import torch
-import torch.nn as nn
-
 #no negative numbers through neuron
 def relu(x):
     return max(0, x)
@@ -15,6 +12,12 @@ def neuron(inputs, weights, bias):
     result = np.dot(inputs, weights) + bias
 
     return result
+
+def hidden_layer(inputs, weights, biases):
+
+    result = np.dot(inputs, weights) + biases
+
+    return relu(result)
 
 def create_input(frame):
     phase = frame / 12
@@ -28,21 +31,19 @@ def create_input(frame):
 
 
 
-class SpiderNN(nn.Module):
+class SpiderNN:
 
     def __init__(self):
-        super().__init__()
-
-        self.network = nn.Sequential(
-
-            nn.Linear(2, 64),
-            nn.ReLU(),
-
-            nn.Linear(64, 64),
-            nn.ReLU(),
-
-            nn.Linear(64, 24)
-        )
+        # NumPy dense layers: 2 -> 64 -> 64 -> 24.
+        self.weights = [
+            np.random.uniform(-np.sqrt(6 / 66), np.sqrt(6 / 66), (2, 64)),
+            np.random.uniform(-np.sqrt(6 / 128), np.sqrt(6 / 128), (64, 64)),
+            np.random.uniform(-np.sqrt(6 / 88), np.sqrt(6 / 88), (64, 24)),
+        ]
+        self.biases = [np.zeros(64), np.zeros(64), np.zeros(24)]
 
     def forward(self, x):
-        return self.network(x)
+        x = np.asarray(x, dtype=float)
+        x = np.maximum(0, np.dot(x, self.weights[0]) + self.biases[0])
+        x = np.maximum(0, np.dot(x, self.weights[1]) + self.biases[1])
+        return np.dot(x, self.weights[2]) + self.biases[2]
