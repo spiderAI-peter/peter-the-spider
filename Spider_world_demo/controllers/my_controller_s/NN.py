@@ -6,6 +6,10 @@ import numpy as np
 def relu(x):
     return np.maximum(0, x)
 
+def relu_back(x):
+
+    return (x > 0).astype(float)
+
 # (x1 * w1) + (x2 * w2) + b
 def neuron(inputs, weights, bias):
 
@@ -53,10 +57,30 @@ class SpiderNN:
 
     def forward(self, x):
 
-        x = hidden_layer(x, self.weights[0], self.biases[0])
+        self.input = x
 
-        x = hidden_layer(x, self.weights[1], self.biases[1])
+        self.z1 = np.dot(x, self.weights[0]) + self.biases[0]
+        self.a1 = relu(self.z1)
 
-        x = np.dot(x, self.weights[2]) + self.biases[2]
+        self.z2 = np.dot(self.a1, self.weights[1]) + self.biases[1]
+        self.a2 = relu(self.z2)
 
-        return x
+        self.output = np.dot(self.a2, self.weights[2]) + self.biases[2]
+
+        return self.output
+    
+    def backward(self, actual):
+
+        # Output layer
+        delta3 = (2 / 24) * (self.output - actual)
+
+        # Gradients for output layer
+        dw3 = np.outer(self.a2, delta3)
+        db3 = delta3
+
+        # Hidden layer 2
+        delta2 = np.dot(delta3, self.weights[2].T)
+        delta2 = delta2 * relu_back(self.z2)
+
+        dw2 = np.outer(self.a1, delta2)
+        db2 = delta2
