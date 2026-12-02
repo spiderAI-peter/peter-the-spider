@@ -705,33 +705,21 @@ print("==============================================")
 nn_model = SpiderNN(n_inputs=1)
 epochs = 1000
 learning_rate = 0.001
-x_train = np.asarray([sample["inputs"] for sample in training_data], dtype=float)
-y_train = np.asarray([sample["target"] for sample in training_data], dtype=float)
-average_loss = train_network(nn_model, x_train, y_train, epochs, learning_rate)
-lost_progress.append(average_loss)
-print(f"NN training loss = {average_loss:.5f}")
+times = 1
+for ga_infomation in ga_gaits:
+    x_train, y_train = create_training_template(ga_infomation)
 
-
-
-
-
-nn_spider = spider(0, 0, genes=nn_frames)
-reset_robot()
-if not evaluate(nn_spider):
-    exit
-nn_spider.fitness_f(fall_alowed, inprovement_progress, inprovement_height, fall_penelty)
-
-print("")
-print(f"NN gait : fitness = {nn_spider.fitness:.4f} | distance left = {nn_spider.distance:.3f} m")
-print(f"(good_data.json target had fitness = {target_fitness:.4f})")
-
+    average_loss = train_network(nn_model, x_train, y_train, epochs, learning_rate)
+    
+    lost_progress.append (average_loss)
+    print(f"NN gene pool {times} | loss = {average_loss:.5f}")
+    
+    times += 1
+    
 if run_ga:
-    av_fit_chart(fitness_history)
+    av_fit_chart(fitness_history) 
     best_fit_chart(fitness_best)
+    loss_chart(lost_progress)
     display_fam_tree(fam_tree(population, best.id, max_generations=5))
 
-print("")
-print("==============================================")
-print("REPLAYING NN GAIT")
-print("==============================================")
-play_forever(nn_frames)
+
