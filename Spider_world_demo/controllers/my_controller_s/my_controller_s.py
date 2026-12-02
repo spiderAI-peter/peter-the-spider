@@ -610,9 +610,9 @@ def all_recorded_gaits(filename="good_data.json"):
         pass
     return gaits
 
-# this is takeing the base frames and takeing the frames from ga
-def make_nn_input(frame, ga_frame):
-    return np.concatenate([create_input(frame), np.array(ga_frame)])
+#this collects sin/cos number for the current frame
+def make_nn_input(frame):
+    return create_input(frame)
 
 # trains the NN
 def train_nn(model, ga_gaits, target_genes, lr=0.01):
@@ -742,7 +742,7 @@ print("==============================================")
 print(f"TRAINING NN: {len(ga_gaits)} GA gaits in -> best gait {target_id} (fitness {target_fitness:.4f}) out")
 print("==============================================")
 
-nn_model = SpiderNN(n_inputs=26)
+nn_model = SpiderNN(n_inputs=2)
 train_nn(nn_model, ga_gaits, target_genes)
 
 nn_frames = nn_to_frames(nn_model, ga_gaits[-1])
