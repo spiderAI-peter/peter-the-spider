@@ -1,5 +1,4 @@
 import math
-import json
 import random as rd
 
 
@@ -23,32 +22,6 @@ def calculate_loss(actual, predicted, weight=1.0):
         total += difference ** 2
 
     return weight * (total / len(actual))
-
-def create_input(frame):
-    phase = frame / 12
-
-    #outputs [(n,m),(o,p)......]
-    inputs = [
-        math.sin(2 * math.pi * phase),
-        math.cos(2 * math.pi * phase)
-    ]
-    
-
-    return inputs
-
-def create_training_template(ga_gait):
-    x_train = []
-    y_train = []
-
-    for frame in range(300):
-
-        # Input: frame cycle (sin and cos)
-        x_train.append(create_input(frame))
-
-        # Target: GA joint angles for that frame
-        y_train.append(ga_gait[frame])
-        
-    return x_train, y_train
     
 def train_network(model, training_data, epochs, learning_rate):
     for _ in range(epochs):
@@ -209,25 +182,3 @@ class SpiderNN:
                 self.biases[i][j] -= learning_rate * bias_gradients[i][j]
 
 
-if __name__ == "__main__":
-    model = SpiderNN()
-
-    # Generate one input
-    inputs = create_input(0)
-
-    # Example target: 24 joint angles
-    actual = [rd.uniform(-1, 1) for _ in range(24)]
-
-    # Forward propagation
-    predicted = model.forward(inputs)
-
-    # Calculate loss
-    loss = calculate_loss(actual, predicted)
-
-    # Backpropagation
-    gradients = model.backward(actual)
-
-    # Update weights
-    model.update_weights(gradients, 0.001)
-
-    print("Loss:", loss)

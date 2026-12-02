@@ -1,0 +1,7 @@
+how the NN part of the code works:
+
+relu : this makes the values are positive and if not will return 0
+
+calculate_loss: this is just (actual - predicted)^2 which find out how 
+far a the model is from the intend result 
+
