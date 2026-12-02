@@ -453,6 +453,12 @@ generations = 5
 fall_hight = 0.22 #this will define if the spider has fallen over
 gene_velocity = 1.5
 
+joint_swing = {
+    "hip_joint": 1.0,
+    "thigh_joint": 1.0,
+    "knee_joint": 1.0,
+}
+
 frame_steps = max(1, int(frame_time * 1000 / timestep)) # this should determin the number of steps that the spider takes per frame 
 
 joint_types = ["hip_joint","thigh_joint","knee_joint"] # this is defining the types of joints 
@@ -521,10 +527,14 @@ def apply_frame(frame): # this should apply the frames
     for name, gene in zip(joint_order, frame): #  this loops throgh both lists and pareing each moter name 
         if name in motors:
             motor = motors[name]
-            max_v = motor.getMaxVelocity()
-            v = max(-max_v, min(max_v, gene * gene_velocity))
-            motor.setPosition(float('inf'))
-            motor.setVelocity(v)
+
+            joint_type = name.split("_", 1)[1]
+            target = standing_pose[name] + gene  * joint_swing[joint_type]
+
+            motor.setVelocity(motor.getMaxVelocity())
+            motor.setPosition(clamp_to_limits(motor, target))
+
+           
 
 def go_to_standing(secounds=1.5):
      

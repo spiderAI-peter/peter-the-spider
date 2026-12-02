@@ -41,10 +41,15 @@ class spider ():
 #creates angles values at random 
     def randam_rads(self):
         frame = []
+<<<<<<< HEAD
         for _ in range (0,8):
             frame.append(rd.uniform(-1.5, 0.5))
             frame.append(rd.uniform(-1, 1))
             frame.append(rd.uniform(-1, 1))
+=======
+        for _ in range (0,24):
+            frame.append(rd.uniform(-0.5, 0.5))
+>>>>>>> 1b2a327289e3842f094f0b5f7798abcfe886d0df
         return frame
 
 #determinds if there are now genes and need to make new ones
@@ -97,9 +102,14 @@ class spider ():
         survival = len(self.hights) / max(1, self.total_frames)
     
         #gets the fitness then give penelty for falling
-        score = (inprovement_progress * progress + inprovement_height * hight_score * survival)
+        score = (inprovement_progress * progress + inprovement_height * hight_score * survival + 1.0 * survival)
+        
+        # each leg touching makes it have less score
+        collision_score = 1.0 / (1.0 + 0.2 * self.collisions)
+        score *= collision_score
+        
         if self.fallen:
-         score *= fall_penelty * survival
+         score *= fall_penelty
     
         self.fitness = score
     
