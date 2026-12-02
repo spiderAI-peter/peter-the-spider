@@ -1,8 +1,44 @@
 how the NN part of the code works:
 
+first the functions as they are 
+
 relu : this makes the values are positive and if not will return 0
 
 calculate_loss: this is just (actual - predicted)^2 which find out how 
 far a the model is from the intend result 
 
-training: this is a function 
+training: this is a function holds all the steps of the learning for our lil NN
+    - first it has a varable that holds all the loss in a liss for each full round of data from the GA
+        - used so we can get a nice graph showing progress
+    - then the training data is shuffled to reduce any bais that could happen
+    - then the data we collect from the GA is broken down 
+        - input is what frame is this in the sequence of movements
+        -target is the actural number that the GA was produced as what is compared to the output
+        -finaly and most lovingly is weight this helps the NN know if it should prioritize the genes or not
+    
+    as i go more into the function when they come up i will just say breath stuff
+
+    - we use all the normal input data to create an prediced output 
+    - and then make it go though our calculate_loss to find the square difference 
+        -adding to the total_loss
+
+    - the gradient of change to the weights will be found using the backwards function
+    - finally the model is updated of its weights using the gradient as a direction and the learning_rate 
+    as the distance it move 
+
+    all this after shuffle would be done 1000 times so it can ajust as close as possible
+
+now the class oh great joy (-.-)
+
+the class is what defines the 1 -> 64 -> 64 -> 24
+    -i gave it these 64 node making possible to learn deap pattens (as 4 humans have been struggling figure it out)
+    -24 output will just be the output of a frame 
+        - as we have started by look at this project as a frame by frame thing
+        -cause if we start to do legs like R1 R3 L2 and L4 all move at once would that not be giving the ai to much
+
+    - then biases and weights would get given random starting numbers
+
+hidden layer <- hidden king wink wink deadlock (-vo)
+    -this just does the calc for each layer times the input and given weight add to biases basic stuff
+
+

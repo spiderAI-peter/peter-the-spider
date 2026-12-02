@@ -26,7 +26,6 @@ def calculate_loss(actual, predicted, weight=1.0):
 def train_network(model, training_data, epochs, learning_rate):
     for _ in range(epochs):
         total_loss = 0
-        total_weight = 0
 
         order = list(range(len(training_data)))
         rd.shuffle(order)
@@ -42,10 +41,11 @@ def train_network(model, training_data, epochs, learning_rate):
             # Weighted loss
             loss = calculate_loss(actual, predicted, weight)
             total_loss += loss
-            total_weight += weight
 
             gradients = model.backward(actual, weight)
             model.update_weights(gradients, learning_rate)
+            
+    return total_loss
         
 
 
@@ -73,7 +73,7 @@ class SpiderNN:
         ]
         
         
-    # (x1 * w1) + (x2 * w2) + b (with no negative)
+    # (x1 * w1) + (x2 * w2) + b 
     def hidden_layer(self,inputs, weights, biases):
         result = []
         
