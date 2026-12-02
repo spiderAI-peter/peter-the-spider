@@ -25,7 +25,7 @@ def relu_back(values):
 
     return result
 
-# (x1 * w1) + (x2 * w2) + b (with no negative)
+
 
 
 
@@ -117,7 +117,9 @@ class SpiderNN:
             [0.0 for _ in range(24)]
         ]
         
-    def hidden_layer(inputs, weights, biases):
+        
+    # (x1 * w1) + (x2 * w2) + b (with no negative)
+    def hidden_layer(self,inputs, weights, biases):
         result = []
         
         for j in range(len(biases)):
@@ -129,7 +131,7 @@ class SpiderNN:
             result.append(total)
         return relu(result)
     
-    def outer(a, b):
+    def outer(self,a, b):
         result = []
         
         for i in range(len(a)):
@@ -157,7 +159,7 @@ class SpiderNN:
 
         return self.output
     
-    def dot(vector, weights):
+    def dot(self,vector, weights):
 
         result = []
 
