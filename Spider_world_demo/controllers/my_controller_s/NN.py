@@ -4,6 +4,23 @@ import random as rd
 
 learning_rate = 0.001
 
+def read_training_genes (line,filename="good_data.json"):
+    try:
+        with open(filename, "r", encoding="utf-8") as f:
+            for current_line, record_line in enumerate(f):
+                if current_line != line:
+                    continue
+
+                try:
+                    return json.loads(record_line)["genes"]
+                except (json.JSONDecodeError, KeyError):
+                    return []
+    except FileNotFoundError:
+        return []
+    return []
+
+
+
 #no negative numbers through neuron
 def relu(values):
     result = []
@@ -12,32 +29,6 @@ def relu(values):
         result.append(max(0, value))
 
     return result
-
-def relu_back(values):
-    result = []
-
-    for value in values:
-        if value > 0:
-            result.append(1.0)
-        else:
-            result.append(0.0)
-
-    return result
-
-
-
-
-
-
-def create_input(frame):
-    phase = frame / 12
-
-    inputs = [
-        math.sin(2 * math.pi * phase),
-        math.cos(2 * math.pi * phase)
-    ]
-
-    return inputs
 
 def calculate_loss(actual, predicted):
     total = 0
@@ -48,16 +39,46 @@ def calculate_loss(actual, predicted):
 
     return total / len(actual)
 
-def train_network(model, X_train, y_train, epochs, learning_rate):
+def create_input(frame):
+    phase = frame / 12
+
+    #outputs [(n,m),(o,p)......]
+    inputs = [
+        math.sin(2 * math.pi * phase),
+        math.cos(2 * math.pi * phase)
+    ]
+    
+
+    return inputs
+
+def create_training_template(line):
+    x_train = []
+    y_train = []
+    
+    ga_gait = read_training_genes(line)
+
+    for frame in range(12):
+
+        # Input: frame cycle (sin and cos)
+        x_train.append(create_input(frame))
+
+        # Target: GA joint angles for that frame
+        y_train.append(ga_gait[frame])
+        
+    return x_train, y_train
+    
+def train_network(model, line, epochs, learning_rate):
     for _ in range(epochs):
         total_loss = 0
 
+        x_train, y_train = create_training_template(line)
+        
         # Randomise training example order
-        order = list(range(len(X_train)))
+        order = list(range(len(x_train)))
         rd.shuffle(order)
 
         for i in order:
-            inputs = X_train[i]
+            inputs = x_train[i]
             actual = y_train[i]
 
             # Forward propagation
@@ -75,7 +96,7 @@ def train_network(model, X_train, y_train, epochs, learning_rate):
             model.update_weights(gradients, learning_rate)
 
         # Average loss for this epoch
-        average_loss = total_loss / len(X_train)
+        average_loss = total_loss / len(x_train)
         
     #reads the lines from the json file as genes for data training
 def read_genes(filename="good_data.json"):
@@ -142,21 +163,6 @@ class SpiderNN:
             result.append(row)
         return result
 
-    def forward(self, x):
-        self.input = x
-
-        # Input -> Hidden layer 1
-        self.z1 = self.hidden_layer(x, self.weights[0], self.biases[0])
-        self.a1 = relu(self.z1)
-
-        # Hidden layer 1 -> Hidden layer 2
-        self.z2 = self.hidden_layer(self.a1, self.weights[1], self.biases[1])
-        self.a2 = relu(self.z2)
-
-        # Hidden layer 2 -> Output
-        self.output = self.hidden_layer(self.a2, self.weights[2], self.biases[2])
-
-        return self.output
     
     def dot(self,vector, weights):
 
@@ -172,6 +178,22 @@ class SpiderNN:
             result.append(total)
 
         return result
+    
+    def forward(self, x):
+            self.input = x
+    
+            # Input -> Hidden layer 1
+            self.z1 = self.hidden_layer(x, self.weights[0], self.biases[0])
+            self.a1 = relu(self.z1)
+    
+            # Hidden layer 1 -> Hidden layer 2
+            self.z2 = self.hidden_layer(self.a1, self.weights[1], self.biases[1])
+            self.a2 = relu(self.z2)
+    
+            # Hidden layer 2 -> Output
+            self.output = self.hidden_layer(self.a2, self.weights[2], self.biases[2])
+    
+            return self.output
     
     def backward(self, actual):
         # Output layer
