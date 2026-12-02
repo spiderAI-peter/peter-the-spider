@@ -5,7 +5,7 @@ import numpy as np
 from controller import Supervisor
 
 from spider_class import spider
-from NN import SpiderNN, train_network, create_training_template
+from NN import SpiderNN, train_network
 from make_charts import av_fit_chart, best_fit_chart, best_fit_chart, loss_chart, display_fam_tree
 from record_code import fam_tree, add_record_fitness
 from menu_buttons import settings_menu
@@ -744,8 +744,19 @@ average_loss = train_network(
 )
 
 print(f"NN training complete | loss = {average_loss:.5f}")
+
+frame = []
+
+for i in range (0,300):
+    input = i/300
+    frame.append(nn_model.forward(input))
     
+
+
+
 lost_progress.append (average_loss)
+
+
 
     
 if run_ga:
