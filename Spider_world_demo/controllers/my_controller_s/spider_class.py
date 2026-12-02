@@ -51,11 +51,11 @@ class spider ():
     def new_or_given(self,genes):
         
         if genes == None:
-            frames = 12
+            frames = 300
             #should give x amount of frames 
             #so the list is 2D:
             # [[0.9,0.8,-0.6,....0.5],[0.6,.....],.....]
-            # [12 x [24 x numbers]]
+            # [300 x [24 x numbers]]
             return [self.randam_rads() for _ in range(0, frames)]
         else:
             return genes
@@ -96,11 +96,24 @@ class spider ():
     
         self.fitness = score
     
+    
+    def weight_find(self,max):
+        return (self.fitness/max) 
+    
     #record the genes for the NN training if fitness is good enough
-    def record_in_with_high_fit(self, fresh_hold, filename="good_data.json"):
+    def record_in_with_high_fit(self, fresh_hold, max, filename="good_data.json"):
         if self.fitness >= fresh_hold:
+            train_data = []
+            
+            weight = self.weight_find(max)
+            for x in range (0,300):
+                train_data.append(
+                    {
+                        "input" : x/300,
+                        "genes" : self.genes[x],
+                        "weight" : weight
+                    }
+                )
+                
             with open(filename, "a", encoding="utf-8") as f:
-                f.write(json.dumps({
-                    "genes": self.genes,
-                    "fitness": self.fitness
-                }) + "\n")
+                f.write(json.dumps(train_data) + "\n")
