@@ -579,7 +579,7 @@ def evaluate(individual): # this should evaluate the hights and distances and if
 # =========================================================
 
 def best_recorded_gait(filename="good_data.json"):
-    best = None
+    best = None #  best line seen so far
     try:
         with open(filename, "r", encoding="utf-8") as f:
             for line in f:
