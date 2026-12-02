@@ -5,12 +5,24 @@ import json
 learning_rate = 0.001
 
 #no negative numbers through neuron
-def relu(x):
-    return np.maximum(0, x)
+def relu(values):
+    result = []
 
-def relu_back(x):
+    for value in values:
+        result.append(max(0, value))
 
-    return (x > 0).astype(float)
+    return result
+
+def relu_back(values):
+    result = []
+
+    for value in values:
+        if value > 0:
+            result.append(1.0)
+        else:
+            result.append(0.0)
+
+    return result
 
 # (x1 * w1) + (x2 * w2) + b
 def neuron(inputs, weights, bias):
