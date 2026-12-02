@@ -15,14 +15,14 @@ def relu(values):
 
     return result
 
-def calculate_loss(actual, predicted):
+def calculate_loss(actual, predicted, weight=1.0):
     total = 0
 
     for i in range(len(actual)):
         difference = actual[i] - predicted[i]
         total += difference ** 2
 
-    return total / len(actual)
+    return weight * (total / len(actual))
 
 def create_input(frame):
     phase = frame / 12

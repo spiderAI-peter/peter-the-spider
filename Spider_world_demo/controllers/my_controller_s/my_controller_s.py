@@ -709,18 +709,18 @@ if run_ga:
 
 
 
-ga_gaits = all_recorded_gaits()
-if not ga_gaits:
+training_data = all_recorded_gaits()
+if not training_data:
     print("good_data.json is empty or missing - run once in 'GA + NN' mode first.")
     exit()
 
 
 print("")
 print("==============================================")
-print(f"TRAINING NN: {len(ga_gaits)} GA gaits")
+print(f"TRAINING NN: {len(training_data)} samples")
 print("==============================================")
 
-nn_model = SpiderNN(n_inputs=2)
+nn_model = SpiderNN(n_inputs=1)
 epochs = 1000
 learning_rate = 0.001
 times = 1
@@ -735,7 +735,7 @@ for ga_infomation in ga_gaits:
     times += 1
     
 if run_ga:
-    av_fit_chart(fitness_history)
+    av_fit_chart(fitness_history) 
     best_fit_chart(fitness_best)
     loss_chart(lost_progress)
     display_fam_tree(fam_tree(population, best.id, max_generations=5))
