@@ -719,6 +719,7 @@ for ga_infomation in ga_gaits:
 if run_ga:
     av_fit_chart(fitness_history)
     best_fit_chart(fitness_best)
+    loss_chart(lost_progress)
     display_fam_tree(fam_tree(population, best.id, max_generations=5))
 
 
