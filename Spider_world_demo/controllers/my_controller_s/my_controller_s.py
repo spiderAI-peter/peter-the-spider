@@ -407,7 +407,6 @@ def fam_tree(population, id, max_generations=3):
 
     return store_individual(start, 1)
 
-
 #make size x for testing
 #just the brackets of being randomly made 
 #this can have repeats 
@@ -584,6 +583,7 @@ def display_fam_tree(tree):
 
 fitness_history = []
 fitness_best = []
+lost_progress = []
 
 mutation_rate = 1 #%10
 mutation_max_power = 0.2
@@ -833,7 +833,7 @@ def train_nn(model, ga_gaits, target_genes, lr=0.01):
         rd.shuffle(samples)
         total = 0
         for f, ga_frame, target in samples:
-            target = np.array(target)
+            target = list(target)
             predicted = model.forward(make_nn_input(f, ga_frame))
             total += calculate_loss(target, predicted)
             gradients = model.backward(target)
