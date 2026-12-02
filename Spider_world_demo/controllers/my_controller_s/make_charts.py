@@ -19,7 +19,7 @@ def best_fit_chart(fitness_high):
 
     plt.show()
     
-def best_fit_chart(loss):
+def loss_chart(loss):
     plt.plot(loss)
 
     plt.xlabel("Sample")
