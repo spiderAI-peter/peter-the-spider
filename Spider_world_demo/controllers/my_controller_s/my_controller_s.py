@@ -451,6 +451,7 @@ cycles = 1 #  this is defining the number of cycles the frames should go thorgh
 
 generations = 5
 fall_hight = 0.22 #this will define if the spider has fallen over
+gene_velocity = 1.5
 
 frame_steps = max(1, int(frame_time * 1000 / timestep)) # this should determin the number of steps that the spider takes per frame 
 
@@ -517,14 +518,17 @@ def clamp_to_limits(motor, angle):# i think this should set the limits
 def apply_frame(frame): # this should apply the frames 
     for name, gene in zip(joint_order, frame): #  this loops throgh both lists and pareing each moter name 
         if name in motors:
-            angle = standing_pose[name] + gene * gene_movement # this is determing the angle of the legs.
-            motors[name].setPosition(clamp_to_limits(motors[name], angle)) 
-            # this is setting the position of the moters by useing the clamp_to_limits function
+            motor = motors[name]
+            max_v = motor.getMaxVelocity()
+            v = max(-max_v, min(max_v, gene * gene_velocity))
+            motor.setPosition(float('inf'))
+            motor.setVelocity(v)
 
 def go_to_standing(secounds=1.5):
      
     for name, angle in standing_pose.items(): # this telles every angle to go back to its starting angle 
          if name in motors:
+             motors[name].setVelocity(motors[name].getMaxVelocity())
              motors[name].setPosition(angle)
 
     for _ in range(int(secounds * 1000 / timestep)):# this telles the spider to run the simulation every 1.5 seconds 
