@@ -582,7 +582,7 @@ def best_recorded_gait(filename="good_data.json"):
     best = None #  best line seen so far
     try:
         with open(filename, "r", encoding="utf-8") as f:
-            for line in f:
+            for line in f: # each line is one saved gait 
                 try:
                     rec = json.loads(line)
                 except json.JSONDecodeError:
