@@ -447,16 +447,16 @@ fresh_hold = 9
 
 gene_movement = 0.5 # this deffines the exstent of the legs movement
 frame_time = 0.25 # this diefines how long the frame lasts 
-cycles = 3 #  this is defining the number of cycles the frames should go thorgh 
+cycles = 2 #  this is defining the number of cycles the frames should go thorgh 
 
 generations = 5
 fall_hight = 0.22 #this will define if the spider has fallen over
 gene_velocity = 1.5
 
 joint_swing = {
-    "hip_joint": 0.4,
-    "thigh_joint": 0.4,
-    "knee_joint": 0.4,
+    "hip_joint": 1,
+    "thigh_joint": 1,
+    "knee_joint": 1,
 }
 
 frame_steps = max(1, int(frame_time * 1000 / timestep)) # this should determin the number of steps that the spider takes per frame 

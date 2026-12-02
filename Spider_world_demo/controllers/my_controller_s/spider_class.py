@@ -39,15 +39,15 @@ class spider ():
         self.fitness = 0
     
     def left_side(self,frame):
-        frame.append(rd.uniform(-1.5, 0.5))
-        frame.append(rd.uniform(-1, 1))
-        frame.append(rd.uniform(-1, 1))
+        frame.append(rd.uniform(-0.6, 0.2))
+        frame.append(rd.uniform(-0.4, 0.4))
+        frame.append(rd.uniform(-0.4, 0.4))
         return frame
         
     def right_side(self,frame):
-        frame.append(rd.uniform(-0.5, 1.5))
-        frame.append(rd.uniform(-1, 1))
-        frame.append(rd.uniform(-1, 1))
+        frame.append(rd.uniform(-0.2, 0.6))
+        frame.append(rd.uniform(-0.4, 0.4))
+        frame.append(rd.uniform(-0.4, 0.4))
         return frame
     
     
