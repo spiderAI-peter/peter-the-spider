@@ -691,31 +691,25 @@ if run_ga:
 
 
 
-ga_gaits = all_recorded_gaits()
-if not ga_gaits:
+training_data = all_recorded_gaits()
+if not training_data:
     print("good_data.json is empty or missing - run once in 'GA + NN' mode first.")
     exit()
 
 
 print("")
 print("==============================================")
-print(f"TRAINING NN: {len(ga_gaits)} GA gaits")
+print(f"TRAINING NN: {len(training_data)} samples")
 print("==============================================")
 
-nn_model = SpiderNN(n_inputs=2)
+nn_model = SpiderNN(n_inputs=1)
 epochs = 1000
 learning_rate = 0.001
-times = 1
-for ga_infomation in ga_gaits:
-    x_train, y_train = create_training_template(ga_infomation)
-
-    average_loss = train_network(nn_model, x_train, y_train, epochs, learning_rate)
-    
-    lost_progress.append (average_loss)
-    print(f"NN gene pool {times} | loss = {average_loss:.5f}")
-    
-    times += 1
-    
+x_train = np.asarray([sample["inputs"] for sample in training_data], dtype=float)
+y_train = np.asarray([sample["target"] for sample in training_data], dtype=float)
+average_loss = train_network(nn_model, x_train, y_train, epochs, learning_rate)
+lost_progress.append(average_loss)
+print(f"NN training loss = {average_loss:.5f}")
 
 
 
