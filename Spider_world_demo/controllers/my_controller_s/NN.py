@@ -129,7 +129,7 @@ class SpiderNN:
                 total += inputs[i] * weights[i][j]
                 
             result.append(total)
-        return relu(result)
+        return result
     
     def outer(self,a, b):
         result = []
