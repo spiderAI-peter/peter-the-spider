@@ -6,6 +6,7 @@ relu : this makes the values are positive and if not will return 0
 
 calculate_loss: this is just (actual - predicted)^2 which find out how 
 far a the model is from the intend result 
+doning this to all 24 outputs
 
 training: this is a function holds all the steps of the learning for our lil NN
     - first it has a varable that holds all the loss in a liss for each full round of data from the GA
@@ -26,7 +27,7 @@ training: this is a function holds all the steps of the learning for our lil NN
     - finally the model is updated of its weights using the gradient as a direction and the learning_rate 
     as the distance it move 
 
-    all this after shuffle would be done 1000 times so it can ajust as close as possible
+    all this after shuffle would be done 1000 times so it gradually improves precition 
 
 now the class oh great joy (-.-)
 
@@ -42,3 +43,26 @@ hidden layer <- hidden king wink wink deadlock (-vo)
     -this just does the calc for each layer times the input and given weight add to biases basic stuff
 
 
+forwards
+    - tis just the code that like goes through the NN
+    - z1 is the hidden layer but without the relu 
+    - a1 just adds that back in 
+    -this is done to collect the infomation that helps with backwardsing 
+    where they all just chain off eachover
+
+backwards 
+    - compares the predicted output with the actual target.
+    - calculates how much each output contributed to the error.
+    - works backwards through the second hidden layer.
+    - works backwards through the first hidden layer.
+    - calculates gradients for all the weights and biases.
+
+
+    gradient tells us how changing a particular weight or bias would affect the loss.
+
+
+update_weight 
+    - 
+    - new weight = old - (gradient x learning_rate)
+    - lowering the loss we have 
+    - learning rate controls how big the difference is 
