@@ -5,7 +5,7 @@ import numpy as np
 from controller import Supervisor
 
 from spider_class import spider
-from NN import SpiderNN, create_input, calculate_loss
+from NN import SpiderNN, train_network, create_training_template
 from make_charts import av_fit_chart, best_fit_chart, best_fit_chart, loss_chart, display_fam_tree
 from record_code import fam_tree, add_record_fitness
 from menu_buttons import settings_menu
@@ -578,25 +578,7 @@ def evaluate(individual): # this should evaluate the hights and distances and if
 # NN HELPERS
 # =========================================================
 
-def best_recorded_gait(filename="good_data.json"):
-    best = None #  best line seen so far
-    try:
-        with open(filename, "r", encoding="utf-8") as f:
-            for line in f:
-                try:
-                    rec = json.loads(line)
-                except json.JSONDecodeError:
-                    continue
-                if best is None or rec["fitness"] > best["fitness"]:
-                    best = rec
-    except FileNotFoundError:
-        return None
-
-    if best is None:
-        return None
-    return best["genes"], best.get("ID", "?"), best["fitness"]
-
-# this is used to save the GA records 
+# this recovers all the good individual in a long ah list
 def all_recorded_gaits(filename="good_data.json"):
     gaits = []
     try:
@@ -609,10 +591,6 @@ def all_recorded_gaits(filename="good_data.json"):
     except FileNotFoundError:
         pass
     return gaits
-
-#this collects sin/cos number for the current frame
-def make_nn_input(frame):
-    return create_input(frame)
 
 # trains the NN
 def train_nn(model, ga_gaits, target_genes, lr=0.01):
@@ -728,30 +706,36 @@ if run_ga:
         population = new_population
 
 
-record = best_recorded_gait()
 
-if record is None:
+ga_gaits = all_recorded_gaits()
+if ga_gaits is None:
     print("good_data.json is empty or missing - run once in 'GA + NN' mode first.")
     exit()
 
-target_genes, target_id, target_fitness = record
-ga_gaits = all_recorded_gaits()
 
 print("")
 print("==============================================")
-print(f"TRAINING NN: {len(ga_gaits)} GA gaits in -> best gait {target_id} (fitness {target_fitness:.4f}) out")
+print(f"TRAINING NN: {len(ga_gaits)} GA gaits")
 print("==============================================")
 
 nn_model = SpiderNN(n_inputs=2)
-train_nn(nn_model, ga_gaits, target_genes)
+epochs = 1000
+learning_rate = 0.001
+times = 1
+for ga_infomation in ga_gaits:
+    x_train, y_train = create_training_template(ga_infomation)
 
-nn_frames = nn_to_frames(nn_model, ga_gaits[-1])
+    average_loss = train_network(nn_model, x_train, y_train, epochs, learning_rate)
+    
+    lost_progress.append (average_loss)
+    print(f"NN gene pool {times} | loss = {average_loss:.5f}")
+    
+    times += 1
+    
 
-record = best_recorded_gait()
 
-if record is None:
-    print("good_data.json is empty or missing - run once in 'GA + NN' mode first.")
-    exit()
+
+
 
 nn_spider = spider(0, 0, genes=nn_frames)
 reset_robot()

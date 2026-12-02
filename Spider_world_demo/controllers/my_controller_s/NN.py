@@ -2,22 +2,7 @@ import math
 import json
 import random as rd
 
-learning_rate = 0.001
 
-def read_training_genes (line,filename="good_data.json"):
-    try:
-        with open(filename, "r", encoding="utf-8") as f:
-            for current_line, record_line in enumerate(f):
-                if current_line != line:
-                    continue
-
-                try:
-                    return json.loads(record_line)["genes"]
-                except (json.JSONDecodeError, KeyError):
-                    return []
-    except FileNotFoundError:
-        return []
-    return []
 
 
 
@@ -51,11 +36,9 @@ def create_input(frame):
 
     return inputs
 
-def create_training_template(line):
+def create_training_template(ga_gait):
     x_train = []
     y_train = []
-    
-    ga_gait = read_training_genes(line)
 
     for frame in range(12):
 
@@ -67,11 +50,9 @@ def create_training_template(line):
         
     return x_train, y_train
     
-def train_network(model, line, epochs, learning_rate):
+def train_network(model, x_train, y_train, epochs, learning_rate):
     for _ in range(epochs):
         total_loss = 0
-
-        x_train, y_train = create_training_template(line)
         
         # Randomise training example order
         order = list(range(len(x_train)))
@@ -97,6 +78,7 @@ def train_network(model, line, epochs, learning_rate):
 
         # Average loss for this epoch
         average_loss = total_loss / len(x_train)
+    return average_loss
         
     #reads the lines from the json file as genes for data training
 def read_genes(filename="good_data.json"):
