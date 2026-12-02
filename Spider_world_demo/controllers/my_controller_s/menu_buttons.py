@@ -73,3 +73,5 @@ def settings_menu():
     size = min(values["size"], pop_count)
     generations = values["gens"]
     run_ga = mode["ga"]
+
+    return pop_count, size, generations, run_ga

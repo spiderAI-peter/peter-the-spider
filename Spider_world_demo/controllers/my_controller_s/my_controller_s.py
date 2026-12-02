@@ -645,7 +645,7 @@ def play_forever(frames):
 
 
 
-settings_menu()
+pop_count, size, generations, run_ga =settings_menu()
 
 overall_best = None  # this is the over all best spider 
 best = None
