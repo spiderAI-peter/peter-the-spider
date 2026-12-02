@@ -40,7 +40,7 @@ def create_training_template(ga_gait):
     x_train = []
     y_train = []
 
-    for frame in range(12):
+    for frame in range(300):
 
         # Input: frame cycle (sin and cos)
         x_train.append(create_input(frame))
