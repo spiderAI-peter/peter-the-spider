@@ -32,6 +32,7 @@ class spider ():
         self.starting_z = 0.3
         self.start_distance = 1.0
         self.fallen = False
+        self.total_frames = 1
 
 
                 
@@ -90,11 +91,13 @@ class spider ():
         #how well the hight worked. 0 is not great and 1 is stedy
         hight_wrong = sum(abs(h - self.starting_z) for h in self.hights) / len(self.hights)
         hight_score = max(0.0, 1.0 - hight_wrong / fall_alowed)
+
+        survival = len(self.hights) / max(1, self.total_frames)
     
         #gets the fitness then give penelty for falling
-        score = inprovement_progress * progress + inprovement_height * hight_score
+        score = (inprovement_progress * progress + inprovement_height * hight_score * survival)
         if self.fallen:
-         score *= fall_penelty
+         score *= fall_penelty * survival
     
         self.fitness = score
     
