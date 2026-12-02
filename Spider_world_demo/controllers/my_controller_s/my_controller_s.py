@@ -554,6 +554,7 @@ def evaluate(individual): # this should evaluate the hights and distances and if
     individual.fallen = False
     individual.collisions = 0
     was_colliding = False
+    individual.total_frames = cycles * len(individual.genes)
 
     if not go_to_standing():# stands the spider up
         return False
