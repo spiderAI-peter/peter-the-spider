@@ -489,8 +489,17 @@ def best_fit_chart(fitness_high):
     plt.plot(fitness_high)
 
     plt.xlabel("Generation")
-    plt.ylabel("highest Fitness")
+    plt.ylabel("Highest Fitness")
     plt.title("Highest fitness per Generation")
+
+    plt.show()
+    
+def best_fit_chart(loss):
+    plt.plot(loss)
+
+    plt.xlabel("Sample")
+    plt.ylabel("Loss value")
+    plt.title("Loss for each Sample")
 
     plt.show()
     
@@ -844,7 +853,9 @@ def train_nn(model, ga_gaits, target_genes, lr=0.01):
             gradients = model.backward(target)
             model.update_weights(gradients, lr)
         if epoch % max(1, epochs // 10) == 0:
-            print(f"NN epoch {epoch}/{epochs} | loss = {total / len(samples):.5f}")
+            loss = total / len(samples)
+            lost_progress.append (loss)
+            print(f"NN epoch {epoch}/{epochs} | loss = {loss:.5f}")
 
 # the GA's gait goes into the NN
 def nn_to_frames(model, ga_genes):
