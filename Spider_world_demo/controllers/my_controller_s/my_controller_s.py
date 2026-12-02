@@ -584,19 +584,20 @@ def evaluate(individual): # this should evaluate the hights and distances and if
 
 
 
-# this is used to save the GA records 
+# Load recorded gait groups. record_in_with_high_fit writes one JSON
+# array per line, so each decoded line is returned as one group.
 def all_recorded_gaits(filename="good_data.json"):
-    gaits = []
+    gait_groups = []
     try:
         with open(filename, "r", encoding="utf-8") as f:
             for line in f:
-                try:
-                    gaits.append(json.loads(line)["genes"])
-                except (json.JSONDecodeError, KeyError):
-                    continue
+                line = line.strip()
+                if line:
+                    gait_groups.append(json.loads(line))
     except FileNotFoundError:
-        pass
-    return gaits
+        return []
+
+    return gait_groups
 
 
 

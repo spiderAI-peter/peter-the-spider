@@ -50,51 +50,28 @@ def create_training_template(ga_gait):
         
     return x_train, y_train
     
-def train_network(model, x_train, y_train, epochs, learning_rate):
+def train_network(model, training_data, epochs, learning_rate):
     for _ in range(epochs):
         total_loss = 0
-        
-        # Randomise training example order
-        order = list(range(len(x_train)))
+        total_weight = 0
+
+        order = list(range(len(training_data)))
         rd.shuffle(order)
 
         for i in order:
-            inputs = x_train[i]
-            actual = y_train[i]
+            inputs = training_data[i]["inputs"]
+            actual = training_data[i]["target"]
+            weight = training_data[i]["weight"]
 
             # Forward propagation
             predicted = model.forward(inputs)
 
-            # Calculate loss
-            loss = calculate_loss(actual, predicted)
-
+            # Weighted loss
+            loss = calculate_loss(actual, predicted, weight)
             total_loss += loss
-
-            # Backpropagation
-            gradients = model.backward(actual)
-
-            # Update weights
-            model.update_weights(gradients, learning_rate)
-
-        # Average loss for this epoch
-        average_loss = total_loss / len(x_train)
-    return average_loss
+            total_weight += weight
         
-    #reads the lines from the json file as genes for data training
-def read_genes(filename="good_data.json"):
-    try:
-        with open(filename, "r", encoding="utf-8") as f:
-            records = f.readlines()
-    except FileNotFoundError:
-        return None
 
-    for line in reversed(records):
-        try:
-            record = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-
-    return None
 
 
 class SpiderNN:
@@ -177,12 +154,14 @@ class SpiderNN:
     
             return self.output
     
-    def backward(self, actual):
+    def backward(self, actual, sample_weight=1.0):
         # Output layer
         delta3 = [
-            (2 / len(self.output)) * (self.output[i] - actual[i])
-            for i in range(len(self.output))
-        ]
+                (2 / len(self.output)) *
+                (self.output[i] - actual[i]) *
+                sample_weight
+                for i in range(len(self.output))
+            ]
 
         # Gradients for output layer
         dw3 = self.outer(self.a2, delta3)
