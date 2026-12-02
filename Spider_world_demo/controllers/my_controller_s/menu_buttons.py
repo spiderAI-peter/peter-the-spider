@@ -1,6 +1,18 @@
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Button
 
+fitness_history = []
+fitness_best = []
+lost_progress = []
+
+mutation_rate = 1 #%10
+mutation_max_power = 0.2
+
+pop_count =24 
+run_ga = True
+size = 2
+fresh_hold = 9
+generations = 5
 
 def settings_menu():
     global pop_count, size, generations, run_ga
