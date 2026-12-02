@@ -131,6 +131,18 @@ class SpiderNN:
             result.append(total)
         return relu(result)
     
+    def hidden_layer_raw(self,inputs, weights, biases):
+        result = []
+                
+        for j in range(len(biases)):
+            total = biases[j]
+                    
+            for i in range(len(inputs)):
+                total += inputs[i] * weights[i][j]
+                        
+            result.append(total)
+        return result
+    
     def outer(self,a, b):
         result = []
         
@@ -155,7 +167,7 @@ class SpiderNN:
         self.a2 = relu(self.z2)
 
         # Hidden layer 2 -> Output
-        self.output = self.hidden_layer(self.a2, self.weights[2], self.biases[2])
+        self.output = self.hidden_layer_raw(self.a2, self.weights[2], self.biases[2])
 
         return self.output
     
