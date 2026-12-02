@@ -39,24 +39,25 @@ class spider ():
         self.fitness = 0
     
     def left_side(self,frame):
-        frame.append(rd.uniform(-1.5, 0.5))
-        frame.append(rd.uniform(-1, 1))
-        frame.append(rd.uniform(-1, 1))
+        frame.append(rd.uniform(-0.6, 0.2))
+        frame.append(rd.uniform(-0.4, 0.4))
+        frame.append(rd.uniform(-0.4, 0.4))
         return frame
         
     def right_side(self,frame):
-        frame.append(rd.uniform(-0.5, 1.5))
-        frame.append(rd.uniform(-1, 1))
-        frame.append(rd.uniform(-1, 1))
+        frame.append(rd.uniform(-0.2, 0.6))
+        frame.append(rd.uniform(-0.4, 0.4))
+        frame.append(rd.uniform(-0.4, 0.4))
         return frame
     
     
 #creates angles values at random 
     def randam_rads(self):
         frame = []
-        for _ in range (0,4):
-            self.left_side()
-            self.right_side()
+        for _ in range (4):
+            self.right_side(frame)
+        for _ in range (4):
+            self.left_side(frame)
         return frame
 
 #determinds if there are now genes and need to make new ones
