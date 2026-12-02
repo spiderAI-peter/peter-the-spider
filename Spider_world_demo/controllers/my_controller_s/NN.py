@@ -1,6 +1,7 @@
 import math
 import numpy as np
 import json
+import random
 
 learning_rate = 0.001
 
@@ -65,7 +66,8 @@ def train_network(model, X_train, y_train, epochs, learning_rate):
         total_loss = 0
 
         # Randomise training example order
-        order = np.random.permutation(len(X_train))
+        order = list(range(len(X_train)))
+        random.shuffle(order)
 
         for i in order:
 
@@ -110,12 +112,23 @@ class SpiderNN:
 
     def __init__(self, n_inputs=2):
         
+        limit1 = math.sqrt(6 / (n_inputs + 64))
+        limit2 = math.sqrt(6 / 128)
+        limit3 = math.sqrt(6 / 88)
+
         self.weights = [
-            np.random.uniform(-np.sqrt(6 / (n_inputs + 64)), np.sqrt(6 / (n_inputs + 64)), (n_inputs, 64)),
-            np.random.uniform(-np.sqrt(6 / 128), np.sqrt(6 / 128), (64, 64)),
-            np.random.uniform(-np.sqrt(6 / 88), np.sqrt(6 / 88), (64, 24)),
+            [[random.uniform(-limit1, limit1) for _ in range(64)] for _ in range(n_inputs)],
+
+            [[random.uniform(-limit2, limit2) for _ in range(64)] for _ in range(64)],
+
+            [[random.uniform(-limit3, limit3) for _ in range(24)] for _ in range(64)]
         ]
-        self.biases = [np.zeros(64), np.zeros(64), np.zeros(24)]
+
+        self.biases = [
+            [0.0 for _ in range(64)],
+            [0.0 for _ in range(64)],
+            [0.0 for _ in range(24)]
+        ]
 
     def forward(self, x):
 
