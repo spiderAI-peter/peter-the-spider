@@ -601,20 +601,28 @@ def evaluate(individual): # this should evaluate the hights and distances and if
 
 
 
-# Load recorded gait groups. record_in_with_high_fit writes one JSON
-# array per line, so each decoded line is returned as one group.
 def all_recorded_gaits(filename="good_data.json"):
-    gait_groups = []
+    training_data = []
+
     try:
         with open(filename, "r", encoding="utf-8") as f:
             for line in f:
-                line = line.strip()
-                if line:
-                    gait_groups.append(json.loads(line))
+                if not line.strip():
+                    continue
+
+                recorded_spider = json.loads(line)
+
+                for frame in recorded_spider:
+                    training_data.append({
+                        "inputs": [frame["input"]],
+                        "target": frame["genes"],
+                        "weight": frame["weight"]
+                    })
+
     except FileNotFoundError:
         return []
 
-    return gait_groups
+    return training_data
 
 
 
@@ -711,29 +719,23 @@ if run_ga:
 
 
 training_data = all_recorded_gaits()
-if not training_data:
-    print("good_data.json is empty or missing - run once in 'GA + NN' mode first.")
-    exit()
-
-
-print("")
-print("==============================================")
-print(f"TRAINING NN: {len(training_data)} samples")
-print("==============================================")
 
 nn_model = SpiderNN(n_inputs=1)
+
 epochs = 1000
 learning_rate = 0.001
-times = 1
-for ga_infomation in ga_gaits:
-    x_train, y_train = create_training_template(ga_infomation)
 
-    average_loss = train_network(nn_model, x_train, y_train, epochs, learning_rate)
+average_loss = train_network(
+    nn_model,
+    training_data,
+    epochs,
+    learning_rate
+)
+
+print(f"NN training complete | loss = {average_loss:.5f}")
     
-    lost_progress.append (average_loss)
-    print(f"NN gene pool {times} | loss = {average_loss:.5f}")
-    
-    times += 1
+lost_progress.append (average_loss)
+
     
 if run_ga:
     av_fit_chart(fitness_history) 

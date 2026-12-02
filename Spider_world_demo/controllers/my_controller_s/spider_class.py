@@ -99,8 +99,8 @@ class spider ():
         self.fitness = score
     
     
-    def weight_find(self,max):
-        return (self.fitness/max) 
+    def weight_find(self,max_fitness):
+        return (self.fitness/max_fitness) 
     
     #record the genes for the NN training if fitness is good enough
     def record_in_with_high_fit(self, fresh_hold, max, filename="good_data.json"):
