@@ -43,6 +43,9 @@ def train_network(model, training_data, epochs, learning_rate):
             loss = calculate_loss(actual, predicted, weight)
             total_loss += loss
             total_weight += weight
+
+            gradients = model.backward(actual, weight)
+            model.update_weights(gradients, learning_rate)
         
 
 
