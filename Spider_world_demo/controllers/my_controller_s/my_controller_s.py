@@ -9,6 +9,7 @@ from controller import Supervisor
 from spider_class import spider
 from NN import SpiderNN, create_input, calculate_loss
 from make_charts import av_fit_chart, best_fit_chart, best_fit_chart, display_fam_tree
+from record_code import find_individual, fam_tree, add_record_fitness
 
 # =========================================================
 # INITIALISE ROBOT
@@ -347,65 +348,6 @@ def distance_from_target(pos):
 
 
 
-def read_training_genes (filename="good_data.json"):
-    try:
-        with open(filename, "r", encoding="utf-8") as f:
-            records = f.readlines()
-    except FileNotFoundError:
-        return []
-
-    all_genes = []
-    seen = set()
-
-    for line in records:
-        try:
-            genes = json.loads(line)["genes"]
-        except (json.JSONDecodeError, KeyError):
-            continue
-
-        marker = json.dumps(genes) 
-        if marker not in seen:
-            seen.add(marker)
-            all_genes.append(genes)
-
-    return all_genes
-
-def add_record_fitness(population):
-    total = 0
-    for ind in population:
-       total += ind.fitness
-    
-    return total/len(population)
-
-def find_individual(population,id):
-    find = int(id.rsplit("R", 1)[1])
-    for individual in population:
-        if int(individual.id.rsplit("R", 1)[1]) == find:
-            return individual
-    return None
-
-def fam_tree(population, id, max_generations=3):
-    start = find_individual(population, id)
-
-    if start is None:
-        return None
-
-    def store_individual(individual, generation):
-        if individual is None:
-            return None
-
-        # Stop if we reach the generation limit
-        if generation > max_generations:
-            return None
-
-        return {
-            "id": individual.id,
-            "fitness": individual.fitness,
-            "mother": store_individual(individual.mother, generation + 1),
-            "father": store_individual(individual.father, generation + 1),
-        }
-
-    return store_individual(start, 1)
 
 #make size x for testing
 #just the brackets of being randomly made 
