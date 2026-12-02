@@ -5,7 +5,7 @@ import numpy as np
 import networkx as nx
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Button
-from controller import Robot
+from controller import Supervisor
 
 from spider_class import spider
 from NN import SpiderNN, create_input, calculate_loss
@@ -14,7 +14,7 @@ from NN import SpiderNN, create_input, calculate_loss
 # INITIALISE ROBOT
 # =========================================================
 
-robot = Robot()
+robot = Supervisor()
 
 timestep = int(robot.getBasicTimeStep())
 
@@ -695,7 +695,12 @@ for leg in left_legs:
 for motor in motors.values():
     motor.setVelocity(motor.getMaxVelocity()) # this should set the moters volocity and make it moveing 
 
-spider_node = robot.getSelf() if hasattr(robot, "getSelf") else None # this is setting up the spider node it is ment to chech if robot and get slef exsits
+spider_node = robot.getSelf() # this should check if you in supervisor mode or not
+
+if spider_node is None:
+    print("ERROR not a superviser change supervisor to true")
+    exit()
+
 
 if spider_node is not None: # this is suposed to run the following commands if the spider node is not none
         translation_filed = spider_node.getField("translation") # this is suposed to define the colome type and array
