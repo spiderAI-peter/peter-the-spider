@@ -578,7 +578,9 @@ def evaluate(individual): # this should evaluate the hights and distances and if
 # NN HELPERS
 # =========================================================
 
-# this recovers all the good individual in a long ah list
+
+
+# this is used to save the GA records 
 def all_recorded_gaits(filename="good_data.json"):
     gaits = []
     try:
@@ -592,29 +594,7 @@ def all_recorded_gaits(filename="good_data.json"):
         pass
     return gaits
 
-# trains the NN
-def train_nn(model, ga_gaits, target_genes, lr=0.01):
-    samples = [(f, g[f], target_genes[f]) for g in ga_gaits for f in range(12)]
-    epochs = max(100, 120000 // len(samples))
 
-    for epoch in range(epochs):
-        rd.shuffle(samples)
-        total = 0
-        for f, ga_frame, target in samples:
-            target = np.array(target)
-            predicted = model.forward(make_nn_input(f, ga_frame))
-            total += calculate_loss(target, predicted)
-            gradients = model.backward(target)
-            model.update_weights(gradients, lr)
-        if epoch % max(1, epochs // 10) == 0:
-            
-            loss = total / len(samples)
-            lost_progress.append (loss)
-            print(f"NN epoch {epoch}/{epochs} | loss = {loss:.5f}")
-
-# the GA's gait goes into the NN
-def nn_to_frames(model, ga_genes):
-    return [model.forward(make_nn_input(f, ga_genes[f])).tolist() for f in range(12)]
 
 
 # plays a list of frames over and over
