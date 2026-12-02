@@ -964,7 +964,7 @@ nn_spider = spider(0, 0, genes=nn_frames)
 reset_robot()
 if not evaluate(nn_spider):
     exit
-nn_spider.fitness_f()
+nn_spider.fitness_f(fall_alowed, inprovement_progress, inprovement_height, fall_penelty)
 
 print("")
 print(f"NN gait : fitness = {nn_spider.fitness:.4f} | distance left = {nn_spider.distance:.3f} m")
