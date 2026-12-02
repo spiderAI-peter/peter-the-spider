@@ -157,6 +157,21 @@ class SpiderNN:
 
         return self.output
     
+    def dot(vector, weights):
+
+        result = []
+
+        for i in range(len(weights)):
+
+            total = 0
+
+            for j in range(len(vector)):
+                total += vector[j] * weights[i][j]
+
+            result.append(total)
+
+        return result
+    
     def backward(self, actual):
         # Output layer
         delta3 = (2 / 24) * (self.output - actual)
@@ -166,14 +181,14 @@ class SpiderNN:
         db3 = delta3
 
         # Hidden layer 2
-        delta2 = np.dot(delta3, self.weights[2].T)
+        delta2 = self.dot(delta3, self.weights[2].T)
         delta2 = delta2 * relu_back(self.z2)
 
         dw2 = self.outer(self.a1, delta2)
         db2 = delta2
 
         # Hidden layer 1
-        delta1 = np.dot(delta2, self.weights[1].T)
+        delta1 = self.dot(delta2, self.weights[1].T)
         delta1 = delta1 * relu_back(self.z1)
 
         dw1 = self.outer(self.input, delta1)
