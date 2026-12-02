@@ -616,7 +616,7 @@ def train_nn(model, ga_gaits, target_genes, lr=0.01):
         rd.shuffle(samples)
         total = 0
         for f, ga_frame, target in samples:
-            target = list(target)
+            target = np.array(target)
             predicted = model.forward(make_nn_input(f, ga_frame))
             total += calculate_loss(target, predicted)
             gradients = model.backward(target)
