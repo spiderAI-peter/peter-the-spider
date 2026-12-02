@@ -26,19 +26,9 @@ def relu_back(values):
     return result
 
 # (x1 * w1) + (x2 * w2) + b (with no negative)
-def hidden_layer(inputs, weights, biases):
-    result = []
 
-    for j in range(len(biases)):
 
-        total = biases[j]
 
-        for i in range(len(inputs)):
-            total += inputs[i] * weights[i][j]
-
-        result.append(total)
-
-    return relu(result)
 
 def create_input(frame):
     phase = frame / 12
@@ -129,18 +119,35 @@ class SpiderNN:
             [0.0 for _ in range(64)],
             [0.0 for _ in range(24)]
         ]
+        
+    def hidden_layer(inputs, weights, biases):
+        result = []
+
+        for j in range(len(biases)):
+
+            total = biases[j]
+
+            for i in range(len(inputs)):
+                total += inputs[i] * weights[i][j]
+
+            result.append(total)
+
+        return relu(result)
 
     def forward(self, x):
 
         self.input = x
 
-        self.z1 = np.dot(x, self.weights[0]) + self.biases[0]
+        # Input -> Hidden layer 1
+        self.z1 = self.hidden_layer(x, self.weights[0], self.biases[0])
         self.a1 = relu(self.z1)
 
-        self.z2 = np.dot(self.a1, self.weights[1]) + self.biases[1]
+        # Hidden layer 1 -> Hidden layer 2
+        self.z2 = self.hidden_layer(self.a1, self.weights[1], self.biases[1])
         self.a2 = relu(self.z2)
 
-        self.output = np.dot(self.a2, self.weights[2]) + self.biases[2]
+        # Hidden layer 2 -> Output
+        self.output = self.hidden_layer(self.a2, self.weights[2], self.biases[2])
 
         return self.output
     
