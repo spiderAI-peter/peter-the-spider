@@ -456,18 +456,24 @@ frame_steps = max(1, int(frame_time * 1000 / timestep)) # this should determin t
 
 joint_types = ["hip_joint","thigh_joint","knee_joint"] # this is defining the types of joints 
 
-joint_order = [f"{leg}_{joint}" for leg in all_legs for joint in joint_types] # this is deffining if the legs and joint are in joint types and in all legs 
+joint_order = [f"{leg}_{joint}" for leg in all_legs for joint in joint_types] 
+# this is deffining if the legs and joint are in joint types and in all legs 
 
 standing_pose = {} # this is makeing an empty directory for the standing pose 
 
 for leg in right_legs:
-    standing_pose[f"{leg}_hip_joint"] = TARGET_ANGLES["R"]["hip_joint"] # this is adding the right hip joint into the standing pose directory 
-    standing_pose[f"{leg}_thigh_joint"] = right_thigh # this adds right thight to the standing pose directory 
-    standing_pose[f"{leg}_knee_joint"] = right_knee # this adds right knee to the standing pose directory 
+    standing_pose[f"{leg}_hip_joint"] = TARGET_ANGLES["R"]["hip_joint"] 
+    # this is adding the right hip joint into the standing pose directory 
+    standing_pose[f"{leg}_thigh_joint"] = right_thigh 
+    # this adds right thight to the standing pose directory 
+    standing_pose[f"{leg}_knee_joint"] = right_knee 
+    # this adds right knee to the standing pose directory 
 
 for leg in left_legs:
-    standing_pose[f"{leg}_hip_joint"] = TARGET_ANGLES["L"]["hip_joint"] # this is adding the left hip joint into the standing pose directory 
-    standing_pose[f"{leg}_thigh_joint"] = left_thigh # this adds left thight to the standing pose directory 
+    standing_pose[f"{leg}_hip_joint"] = TARGET_ANGLES["L"]["hip_joint"] 
+    # this is adding the left hip joint into the standing pose directory 
+    standing_pose[f"{leg}_thigh_joint"] = left_thigh 
+    # this adds left thight to the standing pose directory 
     standing_pose[f"{leg}_knee_joint"] = left_knee # this adds left knee to the standing pose directory 
 
 for motor in motors.values():
@@ -512,7 +518,8 @@ def apply_frame(frame): # this should apply the frames
     for name, gene in zip(joint_order, frame): #  this loops throgh both lists and pareing each moter name 
         if name in motors:
             angle = standing_pose[name] + gene * gene_movement # this is determing the angle of the legs.
-            motors[name].setPosition(clamp_to_limits(motors[name], angle)) # this is setting the position of the moters by useing the clamp_to_limits function
+            motors[name].setPosition(clamp_to_limits(motors[name], angle)) 
+            # this is setting the position of the moters by useing the clamp_to_limits function
 
 def go_to_standing(secounds=1.5):
      
@@ -572,7 +579,7 @@ def evaluate(individual): # this should evaluate the hights and distances and if
 # =========================================================
 
 def best_recorded_gait(filename="good_data.json"):
-    best = None
+    best = None #  best line seen so far
     try:
         with open(filename, "r", encoding="utf-8") as f:
             for line in f:
