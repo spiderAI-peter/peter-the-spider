@@ -95,9 +95,14 @@ class spider ():
         survival = len(self.hights) / max(1, self.total_frames)
     
         #gets the fitness then give penelty for falling
-        score = (inprovement_progress * progress + inprovement_height * hight_score * survival)
+        score = (inprovement_progress * progress + inprovement_height * hight_score * survival + 1.0 * survival)
+        
+        # each leg touching makes it have less score
+        collision_score = 1.0 / (1.0 + 0.2 * self.collisions)
+        score *= collision_score
+        
         if self.fallen:
-         score *= fall_penelty * survival
+         score *= fall_penelty
     
         self.fitness = score
     
