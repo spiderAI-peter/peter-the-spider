@@ -23,30 +23,7 @@ def calculate_loss(actual, predicted, weight=1.0):
 
     return weight * (total / len(actual))
     
-def train_network(model, training_data, epochs, learning_rate):
-    for _ in range(epochs):
-        total_loss = 0
 
-        order = list(range(len(training_data)))
-        rd.shuffle(order)
-
-        for i in order:
-            inputs = training_data[i]["inputs"]
-            actual = training_data[i]["target"]
-            weight = training_data[i]["weight"]
-
-            # Forward propagation
-            predicted = model.forward(inputs)
-
-            # Weighted loss
-            loss = calculate_loss(actual, predicted, weight)
-            total_loss += loss
-
-            gradients = model.backward(actual, weight)
-            model.update_weights(gradients, learning_rate)
-            
-    return total_loss
-        
 
 
 
