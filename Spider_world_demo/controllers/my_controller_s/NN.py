@@ -25,7 +25,6 @@ def relu_back(values):
     return result
 
 # (x1 * w1) + (x2 * w2) + b (with no negative)
-
 def hidden_layer(inputs, weights, biases):
     result = []
 
@@ -43,22 +42,21 @@ def hidden_layer(inputs, weights, biases):
 def create_input(frame):
     phase = frame / 12
 
-    inputs = np.array([
+    inputs = [
         math.sin(2 * math.pi * phase),
         math.cos(2 * math.pi * phase)
-    ])
+    ]
 
     return inputs
 
 def calculate_loss(actual, predicted):
+    total = 0
 
-    difference = actual - predicted
+    for i in range(len(actual)):
+        difference = actual[i] - predicted[i]
+        total += difference ** 2
 
-    squared_difference = difference ** 2
-
-    loss = np.mean(squared_difference)
-
-    return loss
+    return total / len(actual)
 
 def train_network(model, X_train, y_train, epochs, learning_rate):
 
