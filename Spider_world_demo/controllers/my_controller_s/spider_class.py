@@ -54,9 +54,10 @@ class spider ():
 #creates angles values at random 
     def randam_rads(self):
         frame = []
-        for _ in range (0,4):
-            self.left_side()
-            self.right_side()
+        for _ in range (4):
+            self.right_side(frame)
+        for _ in range (4):
+            self.left_side(frame)
         return frame
 
 #determinds if there are now genes and need to make new ones
