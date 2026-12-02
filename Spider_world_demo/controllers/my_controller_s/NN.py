@@ -24,16 +24,19 @@ def relu_back(values):
 
     return result
 
-# (x1 * w1) + (x2 * w2) + b
-def neuron(inputs, weights, bias):
-
-    result = np.dot(inputs, weights) + bias
-
-    return result
+# (x1 * w1) + (x2 * w2) + b (with no negative)
 
 def hidden_layer(inputs, weights, biases):
+    result = []
 
-    result = np.dot(inputs, weights) + biases
+    for j in range(len(biases)):
+
+        total = biases[j]
+
+        for i in range(len(inputs)):
+            total += inputs[i] * weights[i][j]
+
+        result.append(total)
 
     return relu(result)
 
