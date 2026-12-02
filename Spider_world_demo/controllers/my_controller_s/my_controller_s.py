@@ -611,6 +611,17 @@ def evaluate(individual): # this should evaluate the hights and distances and if
 # =========================================================
 
 
+nn_harmonics = 16
+
+def time_features(t, harmonics=nn_harmonics):
+    features = [t]
+    for k in range(1, harmonics + 1):
+        features.append(math.sin(2 * math.pi * k * t))
+        features.append(math.cos(2 * math.pi * k * t))
+    return features
+
+nn_inputs = len(time_features(0.0)) 
+
 
 def all_recorded_gaits(filename="good_data.json"):
     training_data = []
@@ -625,7 +636,7 @@ def all_recorded_gaits(filename="good_data.json"):
 
                 for frame in recorded_spider:
                     training_data.append({
-                        "inputs": [frame["input"]],
+                        "inputs": time_features(frame["input"]),
                         "target": frame["genes"],
                         "weight": frame["weight"]
                     })
@@ -661,6 +672,8 @@ population = []
 if run_ga:
 
     
+    open("good_data.json", "w", encoding="utf-8").close()
+
     for i in range(1, pop_count + 1):
         population.append(spider(1, i))
 
@@ -693,9 +706,6 @@ if run_ga:
         best = max(population, key=lambda s: s.fitness)
         print(f"Best of this generation: {best.id} fitness = {best.fitness:.4f}")
 
-        # the following code will save the ga output 
-        best.record_in_with_high_fit(0, best.fitness)
-
         if overall_best is None or best.fitness > overall_best.fitness:
             overall_best = best
 
@@ -727,10 +737,43 @@ if run_ga:
 
         population = new_population
 
+    # save ONE gait (the overall best) for the NN to learn from
+    if overall_best is not None and overall_best.fitness > 0:
+        overall_best.record_in_with_high_fit(0, overall_best.fitness)
 
 
-def train_network(model, training_data, epochs, learning_rate):
-    for _ in range(epochs):
+
+# =========================================================
+# NN TRAINING + SIM
+# =========================================================
+def simulate_nn(model):
+    frames = [model.forward(time_features(i / 300)) for i in range(300)]
+
+    nn_spider =  spider(0,0, genes=frames)
+
+    reset_robot()
+    if not evaluate(nn_spider):
+        exit()
+
+    nn_spider.fitness_f(fall_alowed, inprovement_progress, inprovement_height, fall_penelty)
+
+    print(
+            f"   SIM of NN output | "
+            f"distance left = {nn_spider.distance:.3f} m | "
+            f"collisions = {nn_spider.collisions} | "
+            f"fitness = {nn_spider.fitness:.4f}"
+        )
+    
+    return frames, nn_spider.fitness
+
+# same as NN.train_network, but runs the NN in the sim every `sim_every` epochs
+# and keeps the best gait it has seen
+def train_network(model, training_data, epochs, learning_rate, sim_every=0, loss_log=None):
+    best_frames = None
+    best_fitness = -1.0
+    total_loss = 0
+
+    for epoch in range(1, epochs + 1):
         total_loss = 0
 
         order = list(range(len(training_data)))
@@ -742,7 +785,7 @@ def train_network(model, training_data, epochs, learning_rate):
             weight = training_data[i]["weight"]
 
             # Forward propagation
-            predicted = model.forward(inputs) #sim this output
+            predicted = model.forward(inputs)
 
             # Weighted loss
             loss = calculate_loss(actual, predicted, weight)
@@ -750,47 +793,55 @@ def train_network(model, training_data, epochs, learning_rate):
 
             gradients = model.backward(actual, weight)
             model.update_weights(gradients, learning_rate)
-        
-        #put sim there 
-            
-    return total_loss
+
+        average = total_loss / len(training_data)
+        if loss_log is not None:
+            loss_log.append(average)
+
+        print(f"epoch {epoch}/{epochs} | loss = {average:.5f}")
+
+        # sim the NN output while it trains
+        if sim_every and epoch % sim_every == 0:
+            frames, fitness = simulate_nn(model)
+            if fitness > best_fitness:
+                best_fitness = fitness
+                best_frames = frames
+
+    return total_loss, best_frames, best_fitness
+
 
 training_data = all_recorded_gaits()
 
-nn_model = SpiderNN(n_inputs=1)
+if len(training_data) == 0:
+    print("good_data.json is empty - run the GA first")
+    exit()
 
-epochs = 1000
-learning_rate = 0.001
+nn_model = SpiderNN(n_inputs=nn_inputs)
 
-average_loss = train_network(
-    nn_model,
-    training_data,
-    epochs,
-    learning_rate
+epochs = 100
+learning_rate = 0.01      # 0.001 was too slow for the network to learn anything
+sim_every = 20            # run the NN in the sim every 20 epochs (0 = never)
+
+lost_progress.clear()
+
+total_loss, best_frames, best_fitness = train_network(
+    nn_model, training_data, epochs, learning_rate,
+    sim_every=sim_every, loss_log=lost_progress
 )
 
-print(f"NN training complete | loss = {average_loss:.5f}")
+print(f"NN training complete | loss = {total_loss / len(training_data):.5f}")
 
+# final sim of the finished network
+final_frames, final_fitness = simulate_nn(nn_model)
+if best_frames is None or final_fitness >= best_fitness:
+    best_frames = final_frames
 
-#last sim output
-frame = []
-
-for i in range (0,300):
-    input = i/300
-    frame.append(nn_model.forward(input))
-    
-
-
-
-lost_progress.append (average_loss)
-
-
-
-    
+# charts first (they block until closed), then loop the best NN gait forever
 if run_ga:
-    av_fit_chart(fitness_history) 
+    av_fit_chart(fitness_history)
     best_fit_chart(fitness_best)
-    loss_chart(lost_progress)
+loss_chart(lost_progress)
+if run_ga:
     display_fam_tree(fam_tree(population, best.id, max_generations=5))
 
-
+play_forever(best_frames)
