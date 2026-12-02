@@ -1,5 +1,4 @@
 import math
-import numpy as np
 import json
 import random as rd
 
@@ -234,7 +233,7 @@ if __name__ == "__main__":
     inputs = create_input(0)
 
     # Example target: 24 joint angles
-    actual = np.random.uniform(-1, 1, 24)
+    actual = [rd.uniform(-1, 1) for _ in range(24)]
 
     # Forward propagation
     predicted = model.forward(inputs)
