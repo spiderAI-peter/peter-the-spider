@@ -674,7 +674,7 @@ if run_ga:
         print(f"Best of this generation: {best.id} fitness = {best.fitness:.4f}")
 
         # the following code will save the ga output 
-        best.record_in_with_high_fit(0)
+        best.record_in_with_high_fit(0, best.fitness)
 
         if overall_best is None or best.fitness > overall_best.fitness:
             overall_best = best
