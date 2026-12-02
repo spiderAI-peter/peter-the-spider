@@ -50,9 +50,7 @@ def calculate_loss(actual, predicted):
     return total / len(actual)
 
 def train_network(model, X_train, y_train, epochs, learning_rate):
-
     for _ in range(epochs):
-
         total_loss = 0
 
         # Randomise training example order
@@ -60,7 +58,6 @@ def train_network(model, X_train, y_train, epochs, learning_rate):
         rd.shuffle(order)
 
         for i in order:
-
             inputs = X_train[i]
             actual = y_train[i]
 
@@ -122,20 +119,29 @@ class SpiderNN:
         
     def hidden_layer(inputs, weights, biases):
         result = []
-
+        
         for j in range(len(biases)):
-
             total = biases[j]
-
+            
             for i in range(len(inputs)):
                 total += inputs[i] * weights[i][j]
-
+                
             result.append(total)
-
         return relu(result)
+    
+    def outer(a, b):
+        result = []
+        
+        for i in range(len(a)):
+            row = []
+
+            for j in range(len(b)):
+                row.append(a[i] * b[j])
+                
+            result.append(row)
+        return result
 
     def forward(self, x):
-
         self.input = x
 
         # Input -> Hidden layer 1
@@ -152,26 +158,25 @@ class SpiderNN:
         return self.output
     
     def backward(self, actual):
-
         # Output layer
         delta3 = (2 / 24) * (self.output - actual)
 
         # Gradients for output layer
-        dw3 = np.outer(self.a2, delta3)
+        dw3 = self.outer(self.a2, delta3)
         db3 = delta3
 
         # Hidden layer 2
         delta2 = np.dot(delta3, self.weights[2].T)
         delta2 = delta2 * relu_back(self.z2)
 
-        dw2 = np.outer(self.a1, delta2)
+        dw2 = self.outer(self.a1, delta2)
         db2 = delta2
 
         # Hidden layer 1
         delta1 = np.dot(delta2, self.weights[1].T)
         delta1 = delta1 * relu_back(self.z1)
 
-        dw1 = np.outer(self.input, delta1)
+        dw1 = self.outer(self.input, delta1)
         db1 = delta1
 
         # update_weights() expects (weight_gradients, bias_gradients)

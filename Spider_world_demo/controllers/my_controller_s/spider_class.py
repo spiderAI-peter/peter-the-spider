@@ -39,7 +39,7 @@ class spider ():
     def randam_rads(self):
         frame = []
         for _ in range (0,24):
-            frame.append(rd.uniform(-0.3, 0.3))
+            frame.append(rd.uniform(-2, 2))
         return frame
 
 #determinds if there are now genes and need to make new ones
