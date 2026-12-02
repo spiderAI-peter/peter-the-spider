@@ -17,6 +17,8 @@ class spider ():
         #"G1-R10"
         
         self.generation = generation
+
+        self.collisions = 0
         
         self.mother = parent1
         self.father = parent2

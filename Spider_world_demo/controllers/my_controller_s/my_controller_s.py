@@ -482,6 +482,8 @@ for motor in motors.values():
 
 spider_node = robot.getSelf() # this should check if you in supervisor mode or not
 
+spider_node.enableContactPointsTracking(timestep, True)
+
 if spider_node is None:
     print("ERROR not a superviser change supervisor to true")
     exit()
@@ -536,12 +538,22 @@ def go_to_standing(secounds=1.5):
             return False
     return True
 
+collision_min_height = 0.04 
+
+def legs_colliding():
+    for cp in spider_node.getContactPoints(True):
+        if cp.point[2] > collision_min_height:
+            return True
+    return False
+
 def evaluate(individual): # this should evaluate the hights and distances and if it fell
     individual.genes = get_frames(individual)# this unwraps the genes and saves them back to the spider.
 
     individual.hights = [] # clears the spider before the test
     individual.distance = 0
     individual.fallen = False
+    individual.collisions = 0
+    was_colliding = False
 
     if not go_to_standing():# stands the spider up
         return False
@@ -559,6 +571,11 @@ def evaluate(individual): # this should evaluate the hights and distances and if
 
                 if robot.step(timestep) == -1:
                     return False
+
+                now_colliding = legs_colliding()
+                if now_colliding and not was_colliding:
+                    individual.collisions += 1
+                was_colliding = now_colliding
 
             z = gps.getValues()[2] # this reads the bodys hight
 
@@ -649,6 +666,7 @@ if run_ga:
             print(
                 f"{individual.id} | "
                 f"distance left = {individual.distance:.3f} m | "
+                f"collisions = {individual.collisions} | "
                 f"fitness = {individual.fitness:.4f}"
             )
 
