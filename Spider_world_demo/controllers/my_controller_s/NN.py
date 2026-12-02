@@ -176,22 +176,37 @@ class SpiderNN:
     
     def backward(self, actual):
         # Output layer
-        delta3 = (2 / 24) * (self.output - actual)
+        delta3 = [
+            (2 / len(self.output)) * (self.output[i] - actual[i])
+            for i in range(len(self.output))
+        ]
 
         # Gradients for output layer
         dw3 = self.outer(self.a2, delta3)
         db3 = delta3
 
         # Hidden layer 2
-        delta2 = self.dot(delta3, self.weights[2].T)
-        delta2 = delta2 * relu_back(self.z2)
+        delta2 = [
+            sum(delta3[k] * self.weights[2][j][k] for k in range(len(delta3)))
+            for j in range(len(self.z2))
+        ]
+        delta2 = [
+            delta2[i] * (1.0 if self.z2[i] > 0 else 0.0)
+            for i in range(len(delta2))
+        ]
 
         dw2 = self.outer(self.a1, delta2)
         db2 = delta2
 
         # Hidden layer 1
-        delta1 = self.dot(delta2, self.weights[1].T)
-        delta1 = delta1 * relu_back(self.z1)
+        delta1 = [
+            sum(delta2[k] * self.weights[1][j][k] for k in range(len(delta2)))
+            for j in range(len(self.z1))
+        ]
+        delta1 = [
+            delta1[i] * (1.0 if self.z1[i] > 0 else 0.0)
+            for i in range(len(delta1))
+        ]
 
         dw1 = self.outer(self.input, delta1)
         db1 = delta1
@@ -204,10 +219,12 @@ class SpiderNN:
         weight_gradients, bias_gradients = gradients
 
         for i in range(3):
+            for j in range(len(self.weights[i])):
+                for k in range(len(self.weights[i][j])):
+                    self.weights[i][j][k] -= learning_rate * weight_gradients[i][j][k]
 
-            self.weights[i] -= learning_rate * weight_gradients[i]
-
-            self.biases[i] -= learning_rate * bias_gradients[i]
+            for j in range(len(self.biases[i])):
+                self.biases[i][j] -= learning_rate * bias_gradients[i][j]
 
 
 if __name__ == "__main__":
