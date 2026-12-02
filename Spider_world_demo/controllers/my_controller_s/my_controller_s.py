@@ -556,9 +556,9 @@ def display_fam_tree(tree):
         ax=ax,
         labels=labels,
         with_labels=True,
-        node_size=2500,
+        node_size=5000,
         node_color=fitness_values,
-        cmap=plt.cm.viridis,
+        cmap=plt.cm.turbo,
         font_size=8,
         font_weight="bold",
         arrows=False
@@ -567,7 +567,7 @@ def display_fam_tree(tree):
     plt.title("Spider Evolutionary Family Tree")
     plt.colorbar(
         plt.cm.ScalarMappable(
-            cmap=plt.cm.viridis,
+            cmap=plt.cm.turbo,
             norm=plt.Normalize(
                 min(fitness_values),
                 max(fitness_values) if max(fitness_values) != min(fitness_values)
