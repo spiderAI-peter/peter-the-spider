@@ -6,7 +6,7 @@ from controller import Supervisor
 
 from spider_class import spider
 from NN import SpiderNN, create_input, calculate_loss
-from make_charts import av_fit_chart, best_fit_chart, best_fit_chart, display_fam_tree
+from make_charts import av_fit_chart, best_fit_chart, best_fit_chart, loss_chart, display_fam_tree
 from record_code import fam_tree, add_record_fitness
 from menu_buttons import settings_menu
 
