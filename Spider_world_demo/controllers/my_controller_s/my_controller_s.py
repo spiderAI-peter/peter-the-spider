@@ -716,28 +716,9 @@ for ga_infomation in ga_gaits:
     
     times += 1
     
-
-
-
-
-
-nn_spider = spider(0, 0, genes=nn_frames)
-reset_robot()
-if not evaluate(nn_spider):
-    exit
-nn_spider.fitness_f(fall_alowed, inprovement_progress, inprovement_height, fall_penelty)
-
-print("")
-print(f"NN gait : fitness = {nn_spider.fitness:.4f} | distance left = {nn_spider.distance:.3f} m")
-print(f"(good_data.json target had fitness = {target_fitness:.4f})")
-
 if run_ga:
     av_fit_chart(fitness_history)
     best_fit_chart(fitness_best)
     display_fam_tree(fam_tree(population, best.id, max_generations=5))
 
-print("")
-print("==============================================")
-print("REPLAYING NN GAIT")
-print("==============================================")
-play_forever(nn_frames)
+
