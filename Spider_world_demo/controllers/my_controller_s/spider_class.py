@@ -30,6 +30,8 @@ class spider ():
         self.starting_z = 0.3
         self.start_distance = 1.0
         self.fallen = False
+        self.tilts = []
+        self.total_frames = 1
 
 
                 
@@ -39,7 +41,7 @@ class spider ():
     def randam_rads(self):
         frame = []
         for _ in range (0,24):
-            frame.append(rd.uniform(-2, 2))
+            frame.append(rd.uniform(-1.0, 1.0))
         return frame
 
 #determinds if there are now genes and need to make new ones
@@ -73,7 +75,7 @@ class spider ():
 # 
 #this is not done and is almost meaninngless we need a proper one
 #DO SOMETHING
-    def fitness_f(self,fall_alowed,inprovement_progress,inprovement_height,fall_penelty):
+    def fitness_f(self,fall_allowed,inprovement_progress,inprovement_height,fall_penelty):
         #if nothings recorded yet it doesn't crash
         if len(self.hights) == 0:
             self.fitness = 0
@@ -84,15 +86,22 @@ class spider ():
 
         #how well it did. 0 not good, 1 did what it needed to
         progress =max(0.0, start_distance - self.distance) / start_distance
+               
+        # missing frames to falling means hugh error
+        missing = self.total_frames - len(self.hights)
     
         #how well the hight worked. 0 is not great and 1 is stedy
-        hight_wrong = sum(abs(h - self.starting_z) for h in self.hights) / len(self.hights)
-        hight_score = max(0.0, 1.0 - hight_wrong / fall_alowed)
+        hight_wrong = sum(abs(h - self.starting_z) for h in self.hights) + [fall_allowed] * missing
+        hight_score = max(0.0, 1.0 - (sum(hight_wrong) / self.total_frames) / fall_allowed)
+        
+        # if it tilts more then 0.1 it scores 0
+        tilt_wrong = self.tilts + [0.1] * missing
+        tilt_score = max(0.0, 1.0 - (sum(tilt_wrong) / self.total_frames) / 0.1)
     
         #gets the fitness then give penelty for falling
-        score = inprovement_progress * progress + inprovement_height * hight_score
+        score = inprovement_progress * progress * tilt_score + inprovement_height * hight_score * tilt_score
         if self.fallen:
-         score *= fall_penelty
+         score *= fall_penelty * (len(self.hights) / self.total_frames)
     
         self.fitness = score
     
