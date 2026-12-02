@@ -5,7 +5,7 @@ import numpy as np
 from controller import Supervisor
 
 from spider_class import spider
-from NN import SpiderNN, train_network
+from NN import SpiderNN, train_network, calculate_loss
 from make_charts import av_fit_chart, best_fit_chart, best_fit_chart, loss_chart, display_fam_tree
 from record_code import fam_tree, add_record_fitness
 from menu_buttons import settings_menu
@@ -729,6 +729,32 @@ if run_ga:
 
 
 
+def train_network(model, training_data, epochs, learning_rate):
+    for _ in range(epochs):
+        total_loss = 0
+
+        order = list(range(len(training_data)))
+        rd.shuffle(order)
+
+        for i in order:
+            inputs = training_data[i]["inputs"]
+            actual = training_data[i]["target"]
+            weight = training_data[i]["weight"]
+
+            # Forward propagation
+            predicted = model.forward(inputs) #sim this output
+
+            # Weighted loss
+            loss = calculate_loss(actual, predicted, weight)
+            total_loss += loss
+
+            gradients = model.backward(actual, weight)
+            model.update_weights(gradients, learning_rate)
+        
+        #put sim there 
+            
+    return total_loss
+
 training_data = all_recorded_gaits()
 
 nn_model = SpiderNN(n_inputs=1)
@@ -745,6 +771,8 @@ average_loss = train_network(
 
 print(f"NN training complete | loss = {average_loss:.5f}")
 
+
+#last sim output
 frame = []
 
 for i in range (0,300):
